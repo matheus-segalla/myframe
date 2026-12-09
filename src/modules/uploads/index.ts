@@ -597,3 +597,69 @@ export async function getUploadBatchStatus(params: {
     pollingIntervalMs: settings.batch_polling_interval_ms,
   };
 }
+
+export async function retryFailedBatchPhotos(params: {
+  photographerId: string;
+  batchId: string;
+}) {
+  const batch = await prisma.uploadBatch.findFirst({
+    where: {
+      id: params.batchId,
+      photographerId: params.photographerId,
+    },
+  });
+
+  if (!batch) {
+    throw new UploadError("Lote não encontrado.", 404);
+  }
+
+  const failedPhotos = await prisma.photo.findMany({
+    where: {
+      uploadBatchId: batch.id,
+      photographerId: params.photographerId,
+      status: "failed",
+      deletedAt: null,
+    },
+    select: {
+      id: true,
+      eventId: true,
+      photographerId: true,
+      originalKey: true,
+    },
+  });
+
+  if (failedPhotos.length === 0) {
+    return { requeued: 0 };
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.photo.updateMany({
+      where: {
+        id: { in: failedPhotos.map((p) => p.id) },
+      },
+      data: {
+        status: "uploaded",
+        errorReason: null,
+      },
+    });
+
+    await tx.uploadBatch.update({
+      where: { id: batch.id },
+      data: {
+        status: "processing",
+        completedAt: null,
+      },
+    });
+  });
+
+  const enqueued = await enqueuePhotoProcessingJobs(
+    failedPhotos.map((p) => ({
+      photoId: p.id,
+      eventId: p.eventId,
+      photographerId: p.photographerId,
+      originalKey: p.originalKey,
+    })),
+  );
+
+  return { requeued: enqueued };
+}

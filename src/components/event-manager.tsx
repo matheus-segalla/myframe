@@ -629,16 +629,35 @@ export function EventManager({ event, storageConfigured }: EventDetailProps) {
               )}
 
               {batchStatusData && (
-                <div className="rounded-md bg-secondary/50 p-4 text-xs">
-                  <p className="font-semibold">
-                    Status do último lote no servidor ({batchStatusData.batch.status}):
-                  </p>
-                  <p className="mt-1 text-muted-foreground">
-                    Enviadas p/ R2: {batchStatusData.counts.uploaded ?? 0} · Em
-                    processamento: {batchStatusData.counts.processing ?? 0} ·
-                    Prontas (Etapa 1.3): {batchStatusData.counts.ready ?? 0} ·
-                    Falhas: {(batchStatusData.counts.failed ?? 0) + (batchStatusData.counts.rejected ?? 0)}
-                  </p>
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-secondary/50 p-4 text-xs">
+                  <div>
+                    <p className="font-semibold">
+                      Status do último lote no servidor ({batchStatusData.batch.status}):
+                    </p>
+                    <p className="mt-1 text-muted-foreground">
+                      Enviadas p/ R2: {batchStatusData.counts.uploaded ?? 0} · Em
+                      processamento: {batchStatusData.counts.processing ?? 0} ·
+                      Prontas: {batchStatusData.counts.ready ?? 0} · Falhas:{" "}
+                      {(batchStatusData.counts.failed ?? 0) +
+                        (batchStatusData.counts.rejected ?? 0)}
+                    </p>
+                  </div>
+                  {(batchStatusData.counts.failed ?? 0) > 0 && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        await fetch(
+                          `/api/uploads/batches/${batchStatusData.batch.id}/retry-failed`,
+                          { method: "POST" },
+                        );
+                        router.refresh();
+                      }}
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Reprocessar falhos no servidor
+                    </Button>
+                  )}
                 </div>
               )}
             </CardContent>

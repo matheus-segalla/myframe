@@ -51,22 +51,69 @@ npm run db:seed
 
 ---
 
-## FASE B — ETAPA 1.2: Object Storage com Cloudflare R2 Free (Custo R$ 0)
+## FASE B — ETAPA 1.2 / 1.3: Object Storage com Cloudflare R2 Free (Opção 2 — Conta Isolada + R$ 0)
 
-> **Quando fazer:** apenas ao iniciar a **Etapa 1.2** (Upload em Massa).
+> **Por que Opção 2:** Se você já tem outro projeto no Cloudflare usando R2, criar uma conta dedicada para o MyFrame e convidar seu e-mail principal como **Super Administrator** garante **10 GB/mês grátis exclusivos**, faturas separadas e zero risco de misturar arquivos, usando **um único login** para gerenciar tudo.
 
-1. Acesse `https://dash.cloudflare.com` e ative o **Cloudflare R2** (Free Tier: 10 GB/mês, 1M Class A ops, 10M Class B ops, egress R$ 0).
-2. Crie 2 buckets:
-   - `originals-private` (100% privado, sem acesso público)
-   - `previews-public`
-3. No bucket `originals-private`:
-   - Configure **CORS** permitindo `http://localhost:3000` (em dev) e métodos `PUT`, `POST`, `HEAD`.
-   - Crie **Lifecycle Rule de 24h** para abortar uploads multipart incompletos.
-4. Gere um **R2 API Token** (Permissão *Object Read & Write*) e preencha no `.env`:
-   - `S3_ENDPOINT="https://<ACCOUNT_ID>.r2.cloudflarestorage.com"`
-   - `S3_REGION="auto"`
-   - `S3_ACCESS_KEY_ID` e `S3_SECRET_ACCESS_KEY`
-   - `S3_FORCE_PATH_STYLE="false"`
+### Passo 1 — Criar a conta dedicada do MyFrame e vincular ao seu login principal
+1. Em uma aba anônima (ou deslogado), acesse `https://dash.cloudflare.com/sign-up` e crie a conta usando um e-mail dedicado do MyFrame (ex.: outro e-mail seu ou e-mail do projeto).
+2. No menu esquerdo da nova conta, vá em **R2 Object Storage** e clique para ativar o plano (a Cloudflare pede um cartão/PayPal apenas para antifraude/KYC; permanecendo dentro de **10 GB/mês**, **1M Class A** e **10M Class B**, a fatura mensal é **US\$ 0,00**).
+3. Para gerenciar tudo no seu login principal: ainda na nova conta, vá em **Manage Account → Members → Invite**, informe o seu **e-mail principal da Cloudflare**, marque a função **Super Administrator** e envie.
+4. Aceite o convite no seu e-mail principal. A partir de agora, basta trocar de conta no seletor do canto superior direito do Cloudflare Dashboard.
+
+### Passo 2 — Criar os 2 Buckets Isolados
+Dentro da conta do MyFrame em **R2 Object Storage → Create bucket**:
+1. **`myframe-originals-dev`** (Location: *Automatic* / ou *Eastern North America*): permanece **100% privado** (NÃO habilite acesso público).
+2. **`myframe-previews-dev`**: usado apenas para miniaturas e prévias WebP com marca d'água.
+
+### Passo 3 — Liberar URL Pública Gratuita no Bucket de Prévias (`r2.dev`)
+Para exibir as prévias na galeria sem precisar comprar domínio agora:
+1. Abra o bucket **`myframe-previews-dev`** → aba **Settings**.
+2. Em **Public Access → R2.dev subdomain**, clique em **Allow Access**, digite `allow` para confirmar e copie a URL gerada (formato `https://pub-xxxxxxxxxxxxxxxx.r2.dev`).
+
+### Passo 4 — Configurar CORS e Lifecycle Rule no Bucket de Originais
+Abra o bucket **`myframe-originals-dev`** → aba **Settings**:
+1. Em **CORS Policy → Add CORS policy**, cole exatamente este JSON (necessário para o navegador subir fotos direto e ler o `ETag` no Multipart):
+   ```json
+   [
+     {
+       "AllowedOrigins": [
+         "http://localhost:3000"
+       ],
+       "AllowedMethods": [
+         "PUT",
+         "POST",
+         "HEAD"
+       ],
+       "AllowedHeaders": [
+         "*"
+       ],
+       "ExposeHeaders": [
+         "ETag"
+       ],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+2. Em **Object lifecycle rules → Add rule**, crie uma regra para **Abort incomplete multipart uploads** após **1 day (24 horas)** (evita acumular partes órfãs se a internet cair).
+
+### Passo 5 — Gerar Token R2 e Preencher o `.env`
+1. Em **R2 Object Storage → Manage R2 API Tokens → Create API Token**:
+   - **Token name:** `myframe-dev-token`
+   - **Permissions:** **Object Read & Write**
+   - **Specify bucket(s):** selecione **Apply to specific buckets only** e marque **`myframe-originals-dev`** e **`myframe-previews-dev`**.
+2. Copie o **Access Key ID**, **Secret Access Key** e o **Jurisdiction-specific endpoint (S3 API)** (`https://<ACCOUNT_ID>.r2.cloudflarestorage.com`) e preencha no `.env` local *(nunca envie chaves no chat)*:
+   ```env
+   S3_ENDPOINT="https://<SEU_ACCOUNT_ID>.r2.cloudflarestorage.com"
+   S3_REGION="auto"
+   S3_ACCESS_KEY_ID="<SEU_ACCESS_KEY_ID>"
+   S3_SECRET_ACCESS_KEY="<SEU_SECRET_ACCESS_KEY>"
+   S3_BUCKET_ORIGINALS="myframe-originals-dev"
+   S3_BUCKET_PREVIEWS="myframe-previews-dev"
+   S3_PUBLIC_BASE_URL="https://pub-xxxxxxxxxxxxxxxx.r2.dev"
+   S3_FORCE_PATH_STYLE="false"
+   ```
+3. Reinicie `npm run dev` e confira `http://localhost:3000/api/health` (`storage.status: "ok"`).
 
 ---
 

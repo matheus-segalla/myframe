@@ -31,6 +31,15 @@ export function getS3Client(): S3Client {
   return cachedClient;
 }
 
+export function getPublicPreviewUrl(key: string | null | undefined): string | null {
+  if (!key || !env.S3_PUBLIC_BASE_URL) {
+    return null;
+  }
+  const base = env.S3_PUBLIC_BASE_URL.replace(/\/+$/, "");
+  const cleanKey = key.replace(/^\/+/, "");
+  return `${base}/${cleanKey}`;
+}
+
 export interface StorageHealthResult {
   configured: boolean;
   ok: boolean;

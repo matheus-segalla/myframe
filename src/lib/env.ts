@@ -24,6 +24,7 @@ const envSchema = z.object({
     .string()
     .min(16)
     .default("myframe-dev-local-secret-8f4d2c9e1a6b7350f1e2d3c4b5a69788"),
+  PRIVATE_EVENT_COOKIE_SECRET: optionalNonEmptyString,
   BETTER_AUTH_URL: z.string().url().default("http://localhost:3000"),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
   S3_ENDPOINT: optionalUrl,
@@ -32,6 +33,7 @@ const envSchema = z.object({
   S3_SECRET_ACCESS_KEY: optionalNonEmptyString,
   S3_BUCKET_ORIGINALS: z.string().min(1).default("originals-private"),
   S3_BUCKET_PREVIEWS: z.string().min(1).default("previews-public"),
+  S3_PUBLIC_BASE_URL: optionalUrl,
   S3_FORCE_PATH_STYLE: z
     .string()
     .default("false")
@@ -50,6 +52,7 @@ export const env = envSchema.parse({
   DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED,
   DIRECT_URL: process.env.DIRECT_URL,
   BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+  PRIVATE_EVENT_COOKIE_SECRET: process.env.PRIVATE_EVENT_COOKIE_SECRET,
   BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   S3_ENDPOINT: process.env.S3_ENDPOINT,
@@ -58,6 +61,7 @@ export const env = envSchema.parse({
   S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
   S3_BUCKET_ORIGINALS: process.env.S3_BUCKET_ORIGINALS,
   S3_BUCKET_PREVIEWS: process.env.S3_BUCKET_PREVIEWS,
+  S3_PUBLIC_BASE_URL: process.env.S3_PUBLIC_BASE_URL,
   S3_FORCE_PATH_STYLE: process.env.S3_FORCE_PATH_STYLE,
   EMAIL_PROVIDER: process.env.EMAIL_PROVIDER,
   SMTP_HOST: process.env.SMTP_HOST,

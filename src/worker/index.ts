@@ -1,5 +1,10 @@
 import "@/lib/load-env";
 import { PgBoss } from "pg-boss";
+import {
+  MEDIA_PROCESS_PHOTO_QUEUE,
+  type MediaProcessPhotoPayload,
+} from "@/lib/queue";
+import { processUploadedPhoto } from "@/modules/media";
 
 const SYSTEM_PING_QUEUE = "system.ping";
 
@@ -27,6 +32,11 @@ async function main() {
     retryBackoff: true,
   });
 
+  await boss.createQueue(MEDIA_PROCESS_PHOTO_QUEUE, {
+    retryLimit: 3,
+    retryBackoff: true,
+  });
+
   await boss.work<{ source?: string }>(
     SYSTEM_PING_QUEUE,
     { pollingIntervalSeconds: 5 },
@@ -37,9 +47,23 @@ async function main() {
     },
   );
 
-  console.log(`[worker] Pronto e aguardando jobs em '${SYSTEM_PING_QUEUE}' (Etapa 1.1).`);
+  await boss.work<MediaProcessPhotoPayload>(
+    MEDIA_PROCESS_PHOTO_QUEUE,
+    { pollingIntervalSeconds: 5, localConcurrency: 2, batchSize: 1 },
+    async (jobs) => {
+      for (const job of jobs) {
+        console.log(`[worker] Processando foto ${job.data.photoId}...`);
+        await processUploadedPhoto(job.data);
+        console.log(`[worker] Foto ${job.data.photoId} pronta (ready).`);
+      }
+    },
+  );
+
   console.log(
-    "[worker] DICA NEON FREE: Encerre este processo com Ctrl+C quando terminar de testar jobs para permitir que o banco hiberne.",
+    `[worker] Pronto e consumindo '${MEDIA_PROCESS_PHOTO_QUEUE}' e '${SYSTEM_PING_QUEUE}'.`,
+  );
+  console.log(
+    "[worker] DICA NEON FREE: Encerre este processo com Ctrl+C quando terminar de processar seus testes para permitir que o banco hiberne.",
   );
 
   const shutdown = async (signal: string) => {

@@ -425,3 +425,12 @@ export async function deleteAlbum(params: {
     });
   });
 }
+
+export {
+  getPublicEventBySlug,
+  listPublishedPublicEvents,
+  listPublicEventPhotos,
+  type PublicEventSummary,
+  type PublicPhotoItem,
+  type TimeBucketOption,
+} from "./public";
