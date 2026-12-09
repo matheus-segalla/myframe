@@ -5,8 +5,10 @@ import {
   type MediaProcessPhotoPayload,
 } from "@/lib/queue";
 import { processUploadedPhoto } from "@/modules/media";
+import { refreshExpiringMercadoPagoTokens } from "@/modules/payments";
 
 const SYSTEM_PING_QUEUE = "system.ping";
+const MP_REFRESH_QUEUE = "payments.refresh-mp-tokens";
 
 async function main() {
   const connectionString =
@@ -37,6 +39,11 @@ async function main() {
     retryBackoff: true,
   });
 
+  await boss.createQueue(MP_REFRESH_QUEUE, {
+    retryLimit: 2,
+    retryBackoff: true,
+  });
+
   await boss.work<{ source?: string }>(
     SYSTEM_PING_QUEUE,
     { pollingIntervalSeconds: 5 },
@@ -58,6 +65,19 @@ async function main() {
       }
     },
   );
+
+  await boss.work(
+    MP_REFRESH_QUEUE,
+    { pollingIntervalSeconds: 30 },
+    async () => {
+      const count = await refreshExpiringMercadoPagoTokens();
+      if (count > 0) {
+        console.log(`[worker] Renovados ${count} token(s) OAuth do Mercado Pago.`);
+      }
+    },
+  );
+
+  await boss.schedule(MP_REFRESH_QUEUE, "0 * * * *", {});
 
   console.log(
     `[worker] Pronto e consumindo '${MEDIA_PROCESS_PHOTO_QUEUE}' e '${SYSTEM_PING_QUEUE}'.`,

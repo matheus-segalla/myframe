@@ -3,6 +3,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { Check, Clock, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Lightbox from "yet-another-react-lightbox";
 import Counter from "yet-another-react-lightbox/plugins/counter";
@@ -10,6 +11,8 @@ import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/counter.css";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useCartStore } from "@/lib/cart-store";
 import type { PublicPhotoItem, TimeBucketOption } from "@/modules/catalog/public";
 
@@ -107,10 +110,19 @@ function GalleryPhotoCard({
 }
 
 export function EventGallery({ event }: EventGalleryProps) {
+  const router = useRouter();
   const [selectedAlbumId, setSelectedAlbumId] = useState<string>("");
   const [selectedTimeBucket, setSelectedTimeBucket] = useState<string>("");
   const [lightboxIndex, setLightboxIndex] = useState<number>(-1);
   const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutStep, setCheckoutStep] = useState<"review" | "form">("review");
+  const [buyerName, setBuyerName] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
+  const [buyerCpf, setBuyerCpf] = useState("");
+  const [buyerPhone, setBuyerPhone] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [conflictPrompt, setConflictPrompt] = useState<{
     photo: PublicPhotoItem;
     currentEventTitle: string | null | undefined;
@@ -498,29 +510,152 @@ export function EventGallery({ event }: EventGalleryProps) {
                 <span>Total</span>
                 <span>{formatBrl(cartTotalCents)}</span>
               </div>
-              <p className="rounded-md bg-secondary p-3 text-xs text-muted-foreground">
-                Pagamento instantâneo via <strong>Pix (Guest Checkout)</strong> e
-                liberação imediata do original serão ativados na{" "}
-                <strong>Etapa 1.4</strong>.
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => {
-                    clearCart();
-                    setCartOpen(false);
+
+              {checkoutStep === "review" ? (
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => {
+                      clearCart();
+                      setCartOpen(false);
+                    }}
+                  >
+                    Limpar carrinho
+                  </Button>
+                  <Button
+                    className="flex-1"
+                    onClick={() => {
+                      setCheckoutError(null);
+                      setCheckoutStep("form");
+                    }}
+                  >
+                    Pagar com Pix
+                  </Button>
+                </div>
+              ) : (
+                <form
+                  className="space-y-3"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setCheckoutError(null);
+                    setCheckoutBusy(true);
+                    try {
+                      const res = await fetch("/api/orders", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          eventId: event.id,
+                          photoIds: cartList.map((i) => i.id),
+                          buyerName,
+                          buyerEmail,
+                          buyerCpf,
+                          buyerPhone: buyerPhone || undefined,
+                          acceptedTerms,
+                        }),
+                      });
+                      const data = await res.json();
+                      if (!res.ok) {
+                        setCheckoutError(
+                          data.error || "Não foi possível gerar o Pix.",
+                        );
+                        setCheckoutBusy(false);
+                        return;
+                      }
+
+                      clearCart();
+                      setCartOpen(false);
+                      const qrParam = data.pixQrCodeBase64
+                        ? `&qr=${encodeURIComponent(data.pixQrCodeBase64)}`
+                        : "";
+                      router.push(
+                        `/pedido/${data.orderId}?token=${encodeURIComponent(data.accessToken)}${qrParam}`,
+                      );
+                    } catch {
+                      setCheckoutError("Erro de conexão ao finalizar pedido.");
+                      setCheckoutBusy(false);
+                    }
                   }}
                 >
-                  Limpar carrinho
-                </Button>
-                <Button
-                  className="flex-1"
-                  onClick={() => setCartOpen(false)}
-                >
-                  Continuar escolhendo
-                </Button>
-              </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="buyerName">Nome completo</Label>
+                    <Input
+                      id="buyerName"
+                      required
+                      value={buyerName}
+                      onChange={(e) => setBuyerName(e.target.value)}
+                      placeholder="João da Silva"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="buyerEmail">E-mail (para receber o link)</Label>
+                    <Input
+                      id="buyerEmail"
+                      type="email"
+                      required
+                      value={buyerEmail}
+                      onChange={(e) => setBuyerEmail(e.target.value)}
+                      placeholder="joao@exemplo.com"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="buyerCpf">CPF (para Pix)</Label>
+                      <Input
+                        id="buyerCpf"
+                        required
+                        value={buyerCpf}
+                        onChange={(e) => setBuyerCpf(e.target.value)}
+                        placeholder="000.000.000-00"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="buyerPhone">WhatsApp (opcional)</Label>
+                      <Input
+                        id="buyerPhone"
+                        value={buyerPhone}
+                        onChange={(e) => setBuyerPhone(e.target.value)}
+                        placeholder="(11) 99999-9999"
+                      />
+                    </div>
+                  </div>
+                  <label className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={acceptedTerms}
+                      onChange={(e) => setAcceptedTerms(e.target.checked)}
+                      className="mt-0.5"
+                      required
+                    />
+                    <span>
+                      Aceito os Termos de Uso da compra de arquivos digitais e a
+                      Política de Privacidade (versão configurável pré-Go-Live).
+                    </span>
+                  </label>
+                  {checkoutError && (
+                    <p className="rounded-md bg-red-50 p-2.5 text-xs text-red-700">
+                      {checkoutError}
+                    </p>
+                  )}
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setCheckoutStep("review")}
+                      disabled={checkoutBusy}
+                    >
+                      Voltar
+                    </Button>
+                    <Button
+                      type="submit"
+                      className="flex-1"
+                      disabled={checkoutBusy}
+                    >
+                      {checkoutBusy ? "Gerando Pix..." : "Gerar código Pix"}
+                    </Button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
         </div>

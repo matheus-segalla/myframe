@@ -43,6 +43,13 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
   RESEND_API_KEY: z.string().optional().default(""),
   EMAIL_FROM: z.string().default("MyFrame <no-reply@myframe.local>"),
+  PAYMENT_PROVIDER: z.enum(["mock", "mercado_pago"]).default("mock"),
+  TOKEN_ENCRYPTION_KEY: optionalNonEmptyString,
+  MP_ACCESS_TOKEN: optionalNonEmptyString,
+  MP_CLIENT_ID: optionalNonEmptyString,
+  MP_CLIENT_SECRET: optionalNonEmptyString,
+  MP_REDIRECT_URI: optionalUrl,
+  MP_WEBHOOK_SECRET: optionalNonEmptyString,
 });
 
 export const env = envSchema.parse({
@@ -68,4 +75,11 @@ export const env = envSchema.parse({
   SMTP_PORT: process.env.SMTP_PORT,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   EMAIL_FROM: process.env.EMAIL_FROM,
+  PAYMENT_PROVIDER: process.env.PAYMENT_PROVIDER,
+  TOKEN_ENCRYPTION_KEY: process.env.TOKEN_ENCRYPTION_KEY,
+  MP_ACCESS_TOKEN: process.env.MP_ACCESS_TOKEN,
+  MP_CLIENT_ID: process.env.MP_CLIENT_ID,
+  MP_CLIENT_SECRET: process.env.MP_CLIENT_SECRET,
+  MP_REDIRECT_URI: process.env.MP_REDIRECT_URI,
+  MP_WEBHOOK_SECRET: process.env.MP_WEBHOOK_SECRET,
 });

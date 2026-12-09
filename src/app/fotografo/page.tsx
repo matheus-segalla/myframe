@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, FolderKanban, Image as ImageIcon, Plus } from "lucide-react";
+import { PhotographerPaymentsPanel } from "@/components/photographer-payments-panel";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -9,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { env } from "@/lib/env";
 import { getSessionPhotographer } from "@/modules/auth";
 import { listPhotographerEvents } from "@/modules/catalog";
 
@@ -98,7 +100,14 @@ export default async function PhotographerDashboardPage() {
       </Card>
 
       {profile.status === "active" && (
-        <section className="space-y-4">
+        <>
+          <PhotographerPaymentsPanel
+            paymentProvider={env.PAYMENT_PROVIDER}
+            mpConnected={Boolean(profile.mpUserId && profile.mpAccessTokenEnc)}
+            mpUserId={profile.mpUserId}
+          />
+
+          <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold">Meus Eventos</h2>
@@ -170,7 +179,8 @@ export default async function PhotographerDashboardPage() {
               })}
             </div>
           )}
-        </section>
+          </section>
+        </>
       )}
     </main>
   );
