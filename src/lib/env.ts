@@ -1,0 +1,67 @@
+import "@/lib/load-env";
+import { z } from "zod";
+
+const optionalNonEmptyString = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+  z.string().min(1).optional(),
+);
+
+const optionalUrl = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+  z.string().url().optional(),
+);
+
+const envSchema = z.object({
+  APP_ENV: z.enum(["local", "staging", "production"]).default("local"),
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  DATABASE_URL: z
+    .string()
+    .min(1)
+    .default("postgresql://myframe:myframe_local@localhost:5432/myframe?schema=public"),
+  DATABASE_URL_UNPOOLED: optionalNonEmptyString,
+  DIRECT_URL: optionalNonEmptyString,
+  BETTER_AUTH_SECRET: z
+    .string()
+    .min(16)
+    .default("myframe-dev-local-secret-8f4d2c9e1a6b7350f1e2d3c4b5a69788"),
+  BETTER_AUTH_URL: z.string().url().default("http://localhost:3000"),
+  NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
+  S3_ENDPOINT: optionalUrl,
+  S3_REGION: z.string().min(1).default("auto"),
+  S3_ACCESS_KEY_ID: optionalNonEmptyString,
+  S3_SECRET_ACCESS_KEY: optionalNonEmptyString,
+  S3_BUCKET_ORIGINALS: z.string().min(1).default("originals-private"),
+  S3_BUCKET_PREVIEWS: z.string().min(1).default("previews-public"),
+  S3_FORCE_PATH_STYLE: z
+    .string()
+    .default("false")
+    .transform((v) => v === "true"),
+  EMAIL_PROVIDER: z.enum(["console", "smtp", "resend"]).default("console"),
+  SMTP_HOST: z.string().default("localhost"),
+  SMTP_PORT: z.coerce.number().int().positive().default(1025),
+  RESEND_API_KEY: z.string().optional().default(""),
+  EMAIL_FROM: z.string().default("MyFrame <no-reply@myframe.local>"),
+});
+
+export const env = envSchema.parse({
+  APP_ENV: process.env.APP_ENV,
+  NODE_ENV: process.env.NODE_ENV,
+  DATABASE_URL: process.env.DATABASE_URL,
+  DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED,
+  DIRECT_URL: process.env.DIRECT_URL,
+  BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+  BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+  NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+  S3_ENDPOINT: process.env.S3_ENDPOINT,
+  S3_REGION: process.env.S3_REGION,
+  S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID,
+  S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
+  S3_BUCKET_ORIGINALS: process.env.S3_BUCKET_ORIGINALS,
+  S3_BUCKET_PREVIEWS: process.env.S3_BUCKET_PREVIEWS,
+  S3_FORCE_PATH_STYLE: process.env.S3_FORCE_PATH_STYLE,
+  EMAIL_PROVIDER: process.env.EMAIL_PROVIDER,
+  SMTP_HOST: process.env.SMTP_HOST,
+  SMTP_PORT: process.env.SMTP_PORT,
+  RESEND_API_KEY: process.env.RESEND_API_KEY,
+  EMAIL_FROM: process.env.EMAIL_FROM,
+});
