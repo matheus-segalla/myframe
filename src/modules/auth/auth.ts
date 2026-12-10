@@ -8,6 +8,16 @@ import { prisma } from "@/lib/prisma";
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
+  trustedOrigins: Array.from(
+    new Set([
+      env.BETTER_AUTH_URL,
+      env.NEXT_PUBLIC_APP_URL,
+      ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+      ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
+        : []),
+    ]),
+  ),
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),

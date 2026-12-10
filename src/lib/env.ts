@@ -11,6 +11,12 @@ const optionalUrl = z.preprocess(
   z.string().url().optional(),
 );
 
+const vercelOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : undefined;
+
 const envSchema = z.object({
   APP_ENV: z.enum(["local", "staging", "production"]).default("local"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -25,8 +31,14 @@ const envSchema = z.object({
     .min(16)
     .default("myframe-dev-local-secret-8f4d2c9e1a6b7350f1e2d3c4b5a69788"),
   PRIVATE_EVENT_COOKIE_SECRET: optionalNonEmptyString,
-  BETTER_AUTH_URL: z.string().url().default("http://localhost:3000"),
-  NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
+  BETTER_AUTH_URL: z
+    .string()
+    .url()
+    .default(vercelOrigin || "http://localhost:3000"),
+  NEXT_PUBLIC_APP_URL: z
+    .string()
+    .url()
+    .default(vercelOrigin || "http://localhost:3000"),
   S3_ENDPOINT: optionalUrl,
   S3_REGION: z.string().min(1).default("auto"),
   S3_ACCESS_KEY_ID: optionalNonEmptyString,
