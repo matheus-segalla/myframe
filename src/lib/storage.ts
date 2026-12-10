@@ -32,11 +32,20 @@ export function getS3Client(): S3Client {
 }
 
 export function getPublicPreviewUrl(key: string | null | undefined): string | null {
-  if (!key || !env.S3_PUBLIC_BASE_URL) {
+  if (!key) {
     return null;
   }
-  const base = env.S3_PUBLIC_BASE_URL.replace(/\/+$/, "");
+
   const cleanKey = key.replace(/^\/+/, "");
+  if (cleanKey.startsWith("demo/")) {
+    return `/${cleanKey}`;
+  }
+
+  if (!env.S3_PUBLIC_BASE_URL) {
+    return null;
+  }
+
+  const base = env.S3_PUBLIC_BASE_URL.replace(/\/+$/, "");
   return `${base}/${cleanKey}`;
 }
 

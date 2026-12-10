@@ -10,6 +10,7 @@ import {
   getActivePaymentProvider,
   getPaymentProviderByName,
 } from "@/modules/payments";
+import { verifyOrderMagicToken } from "@/modules/downloads";
 import { getPlatformSettings } from "@/modules/settings";
 
 const PIX_EXPIRY_MINUTES = 30;
@@ -246,11 +247,15 @@ export async function getOrderStatusWithFallback(params: {
   accessToken: string;
 }) {
   const tokenHash = sha256Hex(params.accessToken);
+  const isMagicToken = verifyOrderMagicToken(params.orderId, params.accessToken);
+
   const order = await prisma.order.findFirst({
-    where: {
-      id: params.orderId,
-      accessTokenHash: tokenHash,
-    },
+    where: isMagicToken
+      ? { id: params.orderId }
+      : {
+          id: params.orderId,
+          accessTokenHash: tokenHash,
+        },
     include: {
       event: { select: { title: true, slug: true } },
       photographer: { select: { displayName: true } },

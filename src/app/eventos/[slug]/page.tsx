@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Camera, MapPin } from "lucide-react";
+import { ArrowLeft, CalendarDays, Camera, MapPin } from "lucide-react";
 import { EventGallery } from "@/components/event-gallery";
 import { PrivateEventGate } from "@/components/private-event-gate";
+import { PublicHeader } from "@/components/public-header";
 import { Badge } from "@/components/ui/badge";
 import {
   getPrivateEventCookieName,
@@ -24,14 +25,14 @@ export async function generateMetadata({
 
   if (!event) {
     return {
-      title: "Evento não encontrado — MyFrame",
+      title: "Evento não encontrado — MYFRAME",
     };
   }
 
   const shouldNoIndex = event.isPrivate || !event.allowSearchIndexing;
 
   return {
-    title: `${event.title} — Fotos por ${event.photographer.displayName} | MyFrame`,
+    title: `${event.title} — Fotos por ${event.photographer.displayName} | MYFRAME`,
     description:
       event.description ||
       `Encontre e compre suas fotos do evento ${event.title} em ${event.locationCity}/${event.locationState}.`,
@@ -79,23 +80,29 @@ export default async function PublicEventPage({
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
+      <PublicHeader activeRoute="events" />
+
       <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl space-y-3 px-4 py-6">
+        <div className="mx-auto max-w-[1360px] space-y-3 px-4 py-6 sm:px-6">
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <Link href="/" className="underline hover:text-foreground">
-              ← Todos os eventos
+            <Link
+              href="/eventos"
+              className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Todos os eventos
             </Link>
             {event.isPrivate && <Badge variant="warning">Galeria privada</Badge>}
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
             {event.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground sm:text-sm">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground sm:text-sm">
             <span className="inline-flex items-center gap-1.5">
-              <Camera className="h-4 w-4" />
+              <Camera className="h-4 w-4 text-primary" />
               {event.photographer.displayName}
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -108,7 +115,9 @@ export default async function PublicEventPage({
                 timeZone: "UTC",
               })}
             </span>
-            <span>{event.totalReadyPhotos} fotos disponíveis</span>
+            <Badge variant="outline" className="font-mono tabular-nums">
+              {event.totalReadyPhotos} fotos
+            </Badge>
           </div>
 
           {event.description && (

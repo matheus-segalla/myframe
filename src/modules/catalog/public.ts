@@ -59,9 +59,16 @@ function formatBucketId(date: Date): string {
 }
 
 export async function listPublishedPublicEvents(
-  query?: string,
+  params?: string | { query?: string; city?: string; date?: string },
 ): Promise<PublicEventSummary[]> {
+  const query = typeof params === "string" ? params : params?.query;
+  const city = typeof params === "string" ? undefined : params?.city;
+  const date = typeof params === "string" ? undefined : params?.date;
+
   const trimmed = query?.trim();
+  const trimmedCity = city?.trim();
+  const parsedDate =
+    date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00.000Z`) : null;
 
   const events = await prisma.event.findMany({
     where: {
@@ -74,9 +81,14 @@ export async function listPublishedPublicEvents(
             OR: [
               { title: { contains: trimmed, mode: "insensitive" } },
               { locationCity: { contains: trimmed, mode: "insensitive" } },
+              { description: { contains: trimmed, mode: "insensitive" } },
             ],
           }
         : {}),
+      ...(trimmedCity
+        ? { locationCity: { contains: trimmedCity, mode: "insensitive" } }
+        : {}),
+      ...(parsedDate ? { eventDate: parsedDate } : {}),
     },
     orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }],
     take: 30,

@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/mailer";
 import { prisma } from "@/lib/prisma";
 import type { GatewayPaymentSnapshot } from "@/modules/payments/provider";
+import { createOrderMagicToken } from "@/modules/downloads";
 import { getPlatformSettings } from "@/modules/settings";
 
 export async function applyPaymentStateTransition(params: {
@@ -127,8 +128,13 @@ export async function applyPaymentStateTransition(params: {
       });
     });
 
-    // Enviar e-mail de confirmação (link para página do pedido)
-    const orderUrl = `${env.NEXT_PUBLIC_APP_URL}/pedido/${existingOrder.id}`;
+    // Enviar e-mail de confirmação (link mágico para página do pedido e downloads)
+    const magicToken = createOrderMagicToken(
+      existingOrder.id,
+      existingOrder.buyerEmail,
+      settings.download_grant_expiry_days,
+    );
+    const orderUrl = `${env.NEXT_PUBLIC_APP_URL}/pedido/${existingOrder.id}?token=${encodeURIComponent(magicToken)}`;
     await sendEmail({
       to: existingOrder.buyerEmail,
       subject: `Pagamento confirmado — Pedido ${existingOrder.orderCode} | MyFrame`,
@@ -137,11 +143,11 @@ export async function applyPaymentStateTransition(params: {
           <h2>Pagamento confirmado!</h2>
           <p>Olá, ${existingOrder.buyerName}.</p>
           <p>Seu pedido <strong>${existingOrder.orderCode}</strong> (${existingOrder.event.title}) foi confirmado.</p>
-          <p>Guarde o código do seu pedido para acompanhamento e acesso na aba em que realizou o pagamento.</p>
+          <p>Acesse suas fotos em alta resolução pelo link abaixo (válido por ${settings.download_grant_expiry_days} dias, até ${settings.download_max_attempts} downloads por foto):</p>
           <p><a href="${orderUrl}">${orderUrl}</a></p>
         </div>
       `,
-      text: `Pagamento confirmado para o pedido ${existingOrder.orderCode} (${existingOrder.event.title}). Acesse: ${orderUrl}`,
+      text: `Pagamento confirmado para o pedido ${existingOrder.orderCode} (${existingOrder.event.title}). Acesse seus downloads: ${orderUrl}`,
     }).catch((err) => {
       console.error("[settlement] Aviso ao enviar e-mail de confirmação:", err);
     });

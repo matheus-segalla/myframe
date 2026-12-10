@@ -2,7 +2,8 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { Check, Clock, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { Check, Clock, Flag, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Lightbox from "yet-another-react-lightbox";
@@ -10,6 +11,7 @@ import Counter from "yet-another-react-lightbox/plugins/counter";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/counter.css";
+import { TakedownModal } from "@/components/takedown-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -49,10 +51,10 @@ function GalleryPhotoCard({
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-lg border transition-all ${
+      className={`group relative overflow-hidden rounded-lg border bg-card shadow-2xs transition-all duration-150 ${
         isSelected
-          ? "border-primary ring-2 ring-primary"
-          : "border-border hover:border-foreground/40"
+          ? "border-primary ring-2 ring-primary/30"
+          : "border-border/80 hover:border-primary/50 hover:shadow-sm"
       }`}
     >
       <button
@@ -84,19 +86,21 @@ function GalleryPhotoCard({
           onToggleSelect();
         }}
         aria-label={isSelected ? "Remover foto do carrinho" : "Selecionar foto"}
-        className={`absolute right-2 top-2 inline-flex h-9 w-9 items-center justify-center rounded-full shadow-md transition-colors cursor-pointer ${
+        className={`absolute right-2 top-2 inline-flex h-9 w-9 items-center justify-center rounded border transition-colors duration-100 cursor-pointer ${
           isSelected
-            ? "bg-primary text-primary-foreground"
-            : "bg-white/90 text-foreground hover:bg-white"
+            ? "border-primary bg-primary text-primary-foreground"
+            : "border-border bg-background/90 text-foreground hover:bg-secondary"
         }`}
       >
         {isSelected ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
       </button>
 
-      <div className="flex items-center justify-between bg-card px-2.5 py-1.5 text-xs">
-        <span className="font-medium">{formatBrl(photo.priceCents)}</span>
+      <div className="flex items-center justify-between border-t border-border bg-card px-2.5 py-1.5 text-xs">
+        <span className="font-mono font-medium text-foreground tabular-nums">
+          {formatBrl(photo.priceCents)}
+        </span>
         {photo.capturedAt && (
-          <span className="text-muted-foreground">
+          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
             {new Date(photo.capturedAt).toLocaleTimeString("pt-BR", {
               timeZone: "America/Sao_Paulo",
               hour: "2-digit",
@@ -115,6 +119,9 @@ export function EventGallery({ event }: EventGalleryProps) {
   const [selectedTimeBucket, setSelectedTimeBucket] = useState<string>("");
   const [lightboxIndex, setLightboxIndex] = useState<number>(-1);
   const [cartOpen, setCartOpen] = useState(false);
+  const [takedownTargetPhotoId, setTakedownTargetPhotoId] = useState<
+    string | null | undefined
+  >(undefined);
   const [checkoutStep, setCheckoutStep] = useState<"review" | "form">("review");
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
@@ -134,7 +141,8 @@ export function EventGallery({ event }: EventGalleryProps) {
   useEffect(() => {
     const updateCols = () => {
       const w = window.innerWidth;
-      if (w >= 1024) setColumns(4);
+      if (w >= 1280) setColumns(5);
+      else if (w >= 1024) setColumns(4);
       else if (w >= 640) setColumns(3);
       else setColumns(2);
     };
@@ -266,17 +274,17 @@ export function EventGallery({ event }: EventGalleryProps) {
   return (
     <div className="pb-24">
       {/* Barra sticky de filtros: Subálbuns + Faixa de Horário */}
-      <div className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto max-w-6xl space-y-2.5 px-4 py-3">
+      <div className="sticky top-[61px] z-20 border-b border-border bg-background">
+        <div className="mx-auto max-w-[1360px] space-y-2.5 px-4 py-3 sm:px-6">
           {event.albums.length > 0 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
               <button
                 type="button"
                 onClick={() => setSelectedAlbumId("")}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-100 cursor-pointer ${
                   selectedAlbumId === ""
-                    ? "bg-primary text-primary-foreground"
-                    : "border border-border bg-card hover:bg-accent"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
                 }`}
               >
                 Todas ({event.totalReadyPhotos})
@@ -286,10 +294,10 @@ export function EventGallery({ event }: EventGalleryProps) {
                   key={album.id}
                   type="button"
                   onClick={() => setSelectedAlbumId(album.id)}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-100 cursor-pointer ${
                     selectedAlbumId === album.id
-                      ? "bg-primary text-primary-foreground"
-                      : "border border-border bg-card hover:bg-accent"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
                   }`}
                 >
                   {album.name} ({album.photoCount})
@@ -299,43 +307,55 @@ export function EventGallery({ event }: EventGalleryProps) {
           )}
 
           {event.timeBuckets.length > 0 && (
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <select
-                value={selectedTimeBucket}
-                onChange={(e) => setSelectedTimeBucket(e.target.value)}
-                aria-label="Filtrar por faixa de horário"
-                className="h-9 rounded-md border border-input bg-card px-2.5 text-xs"
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <button
+                type="button"
+                onClick={() => setSelectedTimeBucket("")}
+                className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors duration-100 cursor-pointer ${
+                  selectedTimeBucket === ""
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-border bg-card text-muted-foreground hover:text-foreground"
+                }`}
               >
-                <option value="">Todos os horários</option>
-                {event.timeBuckets.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.label} ({b.count} fotos)
-                  </option>
-                ))}
-              </select>
+                Todos os horários
+              </button>
+              {event.timeBuckets.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => setSelectedTimeBucket(b.id)}
+                  className={`shrink-0 rounded-full border px-3 py-1 font-mono text-[11px] font-medium tabular-nums transition-colors duration-100 cursor-pointer ${
+                    selectedTimeBucket === b.id
+                      ? "border-primary bg-primary/15 text-primary"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {b.label} ({b.count})
+                </button>
+              ))}
             </div>
           )}
         </div>
       </div>
 
       {/* Área da Grade Virtualizada */}
-      <div className="mx-auto max-w-6xl px-4 py-6" ref={gridContainerRef}>
+      <div className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6" ref={gridContainerRef}>
         {isLoading ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, idx) => (
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {Array.from({ length: 10 }).map((_, idx) => (
               <div
                 key={idx}
-                className="aspect-[4/3] animate-pulse rounded-lg bg-secondary"
+                className="aspect-[4/3] animate-pulse rounded-sm bg-secondary"
               />
             ))}
           </div>
         ) : error ? (
-          <p className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+          <p className="rounded border border-error/30 bg-error/15 p-4 text-sm text-error">
             Erro ao carregar galeria. Tente recarregar a página.
           </p>
         ) : allPhotos.length === 0 ? (
-          <div className="rounded-lg border border-border bg-card p-10 text-center text-sm text-muted-foreground">
+          <div className="rounded-md border border-border bg-card p-10 text-center text-sm text-muted-foreground">
             Nenhuma foto disponível para este filtro ainda.
           </div>
         ) : (
@@ -360,7 +380,7 @@ export function EventGallery({ event }: EventGalleryProps) {
                     width: "100%",
                     transform: `translateY(${virtualRow.start}px)`,
                   }}
-                  className="grid grid-cols-2 gap-3 pb-3 sm:grid-cols-3 lg:grid-cols-4"
+                  className="grid grid-cols-2 gap-2.5 pb-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
                 >
                   {rowPhotos.map((photo, colIdx) => {
                     const flatIndex = virtualRow.index * columns + colIdx;
@@ -393,6 +413,9 @@ export function EventGallery({ event }: EventGalleryProps) {
         index={lightboxIndex}
         slides={lightboxSlides}
         plugins={[Zoom, Counter]}
+        styles={{
+          container: { backgroundColor: "#090b0f" },
+        }}
         on={{
           view: ({ index }) => {
             setLightboxIndex(index);
@@ -412,7 +435,11 @@ export function EventGallery({ event }: EventGalleryProps) {
                 key="select-photo"
                 type="button"
                 onClick={() => handleTogglePhoto(activeLightboxPhoto)}
-                className="yarl__button inline-flex items-center gap-1.5 rounded-md bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-900 shadow hover:bg-white cursor-pointer"
+                className={`yarl__button inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  isActiveLightboxSelected
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border bg-card text-foreground hover:bg-secondary"
+                }`}
               >
                 {isActiveLightboxSelected ? (
                   <>
@@ -427,6 +454,22 @@ export function EventGallery({ event }: EventGalleryProps) {
                 )}
               </button>
             ) : null,
+            activeLightboxPhoto ? (
+              <button
+                key="report-photo"
+                type="button"
+                title="Solicitar remoção desta foto (LGPD)"
+                onClick={() => {
+                  const id = activeLightboxPhoto.id;
+                  setLightboxIndex(-1);
+                  setTakedownTargetPhotoId(id);
+                }}
+                className="yarl__button inline-flex items-center gap-1 rounded border border-error/30 bg-error/15 px-2.5 py-1.5 text-xs font-medium text-error hover:bg-error/25 cursor-pointer"
+              >
+                <Flag className="h-3.5 w-3.5" />
+                Remover (LGPD)
+              </button>
+            ) : null,
             "close",
           ],
         }}
@@ -434,23 +477,38 @@ export function EventGallery({ event }: EventGalleryProps) {
 
       {/* Barra Flutuante do Carrinho */}
       {cartList.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-full border border-border bg-primary px-5 py-3 text-primary-foreground shadow-xl">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-sm">
-              <ShoppingBag className="h-4 w-4" />
-              <span>
-                <strong>{cartList.length}</strong>{" "}
-                {cartList.length === 1 ? "foto" : "fotos"} ·{" "}
-                <strong>{formatBrl(cartTotalCents)}</strong>
+        <div className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 rounded-md border border-primary/50 bg-card px-3 py-2.5 text-foreground sm:px-4 sm:py-3">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              <span className="inline-flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-xs font-semibold text-primary-foreground tabular-nums">
+                {cartList.length}
+              </span>
+              <span className="truncate whitespace-nowrap text-xs sm:text-sm">
+                <span className="hidden text-muted-foreground sm:inline">
+                  {cartList.length === 1 ? "foto" : "fotos"} ·{" "}
+                </span>
+                <strong className="font-mono text-primary tabular-nums">
+                  {formatBrl(cartTotalCents)}
+                </strong>
               </span>
             </div>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => setCartOpen(true)}
-            >
-              Ver carrinho
-            </Button>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setCartOpen(true)}
+                aria-label="Ver carrinho"
+              >
+                <ShoppingBag className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Carrinho</span>
+              </Button>
+              <Link
+                href="/checkout"
+                className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-3.5"
+              >
+                Finalizar Pix
+              </Link>
+            </div>
           </div>
         </div>
       )}
@@ -707,6 +765,30 @@ export function EventGallery({ event }: EventGalleryProps) {
             </div>
           </div>
         </div>
+      )}
+      {/* Rodapé LGPD / Takedown */}
+      <footer className="mx-auto mt-10 max-w-6xl border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">
+        <button
+          type="button"
+          onClick={() => setTakedownTargetPhotoId(null)}
+          className="inline-flex items-center gap-1.5 underline hover:text-foreground cursor-pointer"
+        >
+          <Flag className="h-3.5 w-3.5" />
+          Solicitar remoção de imagem (LGPD)
+        </button>
+      </footer>
+
+      {takedownTargetPhotoId !== undefined && (
+        <TakedownModal
+          eventId={event.id}
+          eventTitle={event.title}
+          initialPhotoId={takedownTargetPhotoId}
+          availablePhotos={allPhotos.map((p) => ({
+            id: p.id,
+            thumbUrl: p.thumbUrl,
+          }))}
+          onClose={() => setTakedownTargetPhotoId(undefined)}
+        />
       )}
     </div>
   );

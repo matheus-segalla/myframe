@@ -94,17 +94,21 @@ export function PhotographerPaymentsPanel({
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           {paymentProvider === "mock" ? (
-            <p className="rounded-md bg-secondary p-3 text-xs text-muted-foreground">
-              O ambiente local está usando <code>PAYMENT_PROVIDER=&quot;mock&quot;</code>{" "}
+            <p className="rounded border border-border bg-background p-3 text-xs text-muted-foreground">
+              O ambiente local está usando{" "}
+              <code className="font-mono text-foreground">PAYMENT_PROVIDER=&quot;mock&quot;</code>{" "}
               (custo R$ 0). Quando configurar o Sandbox do Mercado Pago em{" "}
-              <code>PAYMENT_PROVIDER=&quot;mercado_pago&quot;</code>, o botão de
-              conexão OAuth ficará ativo aqui.
+              <code className="font-mono text-foreground">PAYMENT_PROVIDER=&quot;mercado_pago&quot;</code>
+              , o botão de conexão OAuth ficará ativo aqui.
             </p>
           ) : mpConnected ? (
             <div className="space-y-3">
-              <div className="flex items-center gap-2 text-emerald-700">
-                <CheckCircle2 className="h-4 w-4" />
-                <span>Conta Mercado Pago conectada (ID: {mpUserId})</span>
+              <div className="flex items-center gap-2 rounded border border-success/30 bg-success/15 p-3 text-xs text-success">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>
+                  Conta Mercado Pago conectada (ID:{" "}
+                  <code className="font-mono">{mpUserId}</code>)
+                </span>
               </div>
               <Button
                 size="sm"
@@ -124,7 +128,7 @@ export function PhotographerPaymentsPanel({
               </p>
               <a
                 href="/api/payments/mercadopago/connect"
-                className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground"
+                className="inline-flex h-9 items-center gap-2 rounded bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 <Link2 className="h-4 w-4" />
                 Conectar Mercado Pago
@@ -138,7 +142,7 @@ export function PhotographerPaymentsPanel({
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="text-lg">Extrato de Vendas</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <DollarSign className="h-4 w-4 text-primary" />
           </div>
           <CardDescription>
             Resumo dos pedidos pagos e líquido estimado antes da taxa do gateway.
@@ -149,22 +153,22 @@ export function PhotographerPaymentsPanel({
             <p className="text-xs text-muted-foreground">Carregando extrato...</p>
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-2 rounded-md bg-secondary/60 p-3 text-xs">
+              <div className="grid grid-cols-3 gap-2 rounded border border-border bg-background p-3 text-xs">
                 <div>
                   <p className="text-muted-foreground">Pedidos pagos</p>
-                  <p className="font-bold text-sm">
+                  <p className="mt-1 font-mono text-sm font-semibold text-foreground tabular-nums">
                     {data.summary.paidOrdersCount}
                   </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Bruto</p>
-                  <p className="font-bold text-sm">
+                  <p className="mt-1 font-mono text-sm font-semibold text-foreground tabular-nums">
                     {formatBrl(data.summary.grossCents)}
                   </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Líquido (pré-MP)</p>
-                  <p className="font-bold text-sm">
+                  <p className="mt-1 font-mono text-sm font-semibold text-primary tabular-nums">
                     {formatBrl(data.summary.netCents)}
                   </p>
                 </div>
@@ -179,18 +183,19 @@ export function PhotographerPaymentsPanel({
                   {data.orders.slice(0, 10).map((o) => (
                     <div
                       key={o.id}
-                      className="flex items-center justify-between rounded border border-border px-3 py-2"
+                      className="flex items-center justify-between rounded border border-border bg-background px-3 py-2"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium">
-                          {o.orderCode} · {o.buyerName}
+                        <p className="truncate font-medium text-foreground">
+                          <span className="font-mono">{o.orderCode}</span> ·{" "}
+                          {o.buyerName}
                         </p>
                         <p className="truncate text-muted-foreground">
                           {o.eventTitle} ({o.itemsCount} fotos)
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold">
+                        <p className="font-mono font-semibold text-primary tabular-nums">
                           {formatBrl(o.photographerNetCents)}
                         </p>
                         <p className="text-[11px] text-muted-foreground">

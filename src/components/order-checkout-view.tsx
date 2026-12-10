@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  Download,
+  Mail,
   RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
@@ -65,6 +67,8 @@ export function OrderCheckoutView({
 }) {
   const [copied, setCopied] = useState(false);
   const [mockBusy, setMockBusy] = useState(false);
+  const [downloadingItemId, setDownloadingItemId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const { data, isLoading, error, refetch } = useQuery<OrderStatusResponse>({
     queryKey: ["order-status", orderId, token],
@@ -89,6 +93,39 @@ export function OrderCheckoutView({
     await navigator.clipboard.writeText(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
+  }
+
+  async function handleDownloadOriginal(orderItemId: string) {
+    setDownloadError(null);
+    setDownloadingItemId(orderItemId);
+    try {
+      const res = await fetch("/api/downloads/issue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, orderItemId, token }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || !payload.downloadUrl) {
+        throw new Error(
+          payload.error || "Não foi possível gerar o link de download.",
+        );
+      }
+
+      const link = document.createElement("a");
+      link.href = payload.downloadUrl;
+      link.download = payload.filename || "foto-myframe.jpg";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      await refetch();
+    } catch (err) {
+      setDownloadError(
+        err instanceof Error ? err.message : "Falha ao baixar arquivo.",
+      );
+    } finally {
+      setDownloadingItemId(null);
+    }
   }
 
   async function triggerMockAction(
@@ -173,8 +210,8 @@ export function OrderCheckoutView({
         <CardContent className="space-y-5">
           {data.status === "pending" && (
             <div className="space-y-4">
-              <div className="flex items-center gap-2 rounded-md bg-amber-50 p-3 text-xs text-amber-900">
-                <Clock className="h-4 w-4 shrink-0" />
+              <div className="flex items-start gap-2.5 rounded border border-warning/30 bg-warning/15 p-3.5 text-xs text-warning">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   Aguardando pagamento via Pix. Esta página atualiza
                   automaticamente assim que o pagamento for confirmado.
@@ -186,7 +223,7 @@ export function OrderCheckoutView({
                   <Button
                     type="button"
                     size="lg"
-                    className="w-full"
+                    className="w-full font-semibold"
                     onClick={() => void handleCopyPix(data.pixQrCode!)}
                   >
                     {copied ? (
@@ -202,22 +239,24 @@ export function OrderCheckoutView({
                     )}
                   </Button>
 
-                  <div className="rounded-md bg-secondary p-3 font-mono text-[11px] break-all text-muted-foreground">
+                  <div className="rounded border border-border bg-background p-3 font-mono text-[11px] break-all text-muted-foreground">
                     {data.pixQrCode}
                   </div>
                 </div>
               )}
 
               {initialQrBase64 && (
-                <div className="flex flex-col items-center gap-2 rounded-md border border-border p-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={initialQrBase64}
-                    alt="QR Code Pix"
-                    className="h-44 w-44"
-                  />
+                <div className="flex flex-col items-center gap-2.5 rounded border border-border bg-background p-4">
+                  <div className="rounded bg-white p-2.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={initialQrBase64}
+                      alt="QR Code Pix"
+                      className="h-44 w-44"
+                    />
+                  </div>
                   <span className="text-xs text-muted-foreground">
-                    Ou escaneie com outro aparelho
+                    Ou escaneie com o app do seu banco
                   </span>
                 </div>
               )}
@@ -251,7 +290,7 @@ export function OrderCheckoutView({
 
           {isPaid && (
             <div className="space-y-4">
-              <div className="flex items-start gap-2.5 rounded-md bg-emerald-50 p-4 text-sm text-emerald-900">
+              <div className="flex items-start gap-2.5 rounded border border-success/30 bg-success/15 p-4 text-sm text-success">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
                 <div>
                   <p className="font-semibold">
@@ -259,42 +298,82 @@ export function OrderCheckoutView({
                       ? "Pagamento aprovado tardiamente!"
                       : "Pagamento confirmado!"}
                   </p>
-                  <p className="mt-1 text-xs">
-                    Seus <strong>{data.items.length}</strong>{" "}
-                    <code>DownloadGrants</code> foram emitidos no banco. Os botões
-                    de download do arquivo original (Presigned GET URL) entram na{" "}
-                    <strong>Etapa 1.5</strong>.
+                  <p className="mt-1 text-xs text-foreground/85">
+                    Suas <strong>{data.items.length}</strong>{" "}
+                    {data.items.length === 1 ? "foto está liberada" : "fotos estão liberadas"}{" "}
+                    para download individual em alta resolução.
                   </p>
                 </div>
               </div>
 
-              <div className="divide-y divide-border rounded-md border border-border">
-                {data.items.map((item) => (
-                  <div
-                    key={item.orderItemId}
-                    className="flex items-center justify-between gap-3 p-3 text-xs"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      {item.thumbUrl && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={item.thumbUrl}
-                          alt={item.filename}
-                          className="h-12 w-16 rounded object-cover"
-                        />
-                      )}
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{item.filename}</p>
-                        <p className="text-muted-foreground">
-                          {formatBrl(item.unitPriceCents)} ·{" "}
-                          {item.grantReady
-                            ? `Grant ativo (${item.downloadCount}/${item.maxDownloads})`
-                            : "Grant revogado"}
-                        </p>
+              {downloadError && (
+                <div className="rounded border border-error/30 bg-error/15 p-3 text-xs text-error">
+                  {downloadError}
+                </div>
+              )}
+
+              <div className="divide-y divide-border rounded border border-border bg-background">
+                {data.items.map((item) => {
+                  const exhausted = item.downloadCount >= item.maxDownloads;
+                  const canDownload = item.grantReady && !item.grantRevoked && !exhausted;
+                  const isBusy = downloadingItemId === item.orderItemId;
+
+                  return (
+                    <div
+                      key={item.orderItemId}
+                      className="flex flex-wrap items-center justify-between gap-3 p-3 text-xs"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        {item.thumbUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={item.thumbUrl}
+                            alt={item.filename}
+                            className="h-12 w-16 rounded-xs object-cover"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-foreground">{item.filename}</p>
+                          <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                            {formatBrl(item.unitPriceCents)} ·{" "}
+                            {item.grantRevoked
+                              ? "Grant revogado"
+                              : exhausted
+                                ? `Limite atingido (${item.downloadCount}/${item.maxDownloads})`
+                                : `Downloads: ${item.downloadCount}/${item.maxDownloads}`}
+                          </p>
+                        </div>
                       </div>
+
+                      <Button
+                        size="sm"
+                        variant={canDownload ? "default" : "outline"}
+                        disabled={!canDownload || isBusy}
+                        onClick={() => void handleDownloadOriginal(item.orderItemId)}
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        {isBusy
+                          ? "Gerando..."
+                          : canDownload
+                            ? "Baixar foto"
+                            : "Indisponível"}
+                      </Button>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between rounded border border-border bg-secondary/60 px-3.5 py-2.5 text-xs">
+                <span className="text-muted-foreground">
+                  Precisa acessar de outro aparelho?
+                </span>
+                <Link
+                  href="/meus-pedidos"
+                  className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  Reenviar link por e-mail
+                </Link>
               </div>
 
               {data.provider === "mock" && (
@@ -326,13 +405,13 @@ export function OrderCheckoutView({
           )}
 
           {isRevoked && (
-            <div className="flex items-start gap-2.5 rounded-md bg-red-50 p-4 text-sm text-red-900">
+            <div className="flex items-start gap-2.5 rounded border border-error/30 bg-error/15 p-4 text-sm text-error">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
               <div>
                 <p className="font-semibold">
                   Pedido {data.status === "disputed_med" ? "em disputa MED" : "estornado/contestado"}
                 </p>
-                <p className="mt-1 text-xs">
+                <p className="mt-1 text-xs text-foreground/85">
                   Os links de download associados a este pedido foram
                   automaticamente revogados.
                 </p>

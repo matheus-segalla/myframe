@@ -69,16 +69,22 @@ export interface EventDetailProps {
     uploadBatches: BatchSummary[];
   };
   storageConfigured: boolean;
+  initialTab?: "upload" | "albums" | "settings";
 }
 
 type FilterTab = "all" | "active" | "done" | "duplicate" | "failed";
 const DOM_PAGE_LIMIT = 50;
 
-export function EventManager({ event, storageConfigured }: EventDetailProps) {
+export function EventManager({
+  event,
+  storageConfigured,
+  initialTab = "upload",
+}: EventDetailProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"upload" | "albums" | "settings">(
-    "upload",
+    initialTab,
   );
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
 
   // Estado de Subálbuns
   const [newAlbumName, setNewAlbumName] = useState("");
@@ -393,12 +399,16 @@ export function EventManager({ event, storageConfigured }: EventDetailProps) {
       {activeTab === "upload" && (
         <div className="space-y-4">
           {!storageConfigured && (
-            <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <strong>Cloudflare R2 ainda não configurado no `.env`:</strong> você
-              já pode selecionar pastas e testar a validação local, mas o envio
-              direto para o bucket requer configurar `S3_ENDPOINT`,
-              `S3_ACCESS_KEY_ID` e `S3_SECRET_ACCESS_KEY` conforme{" "}
-              <code>docs/EXTERNAL_SETUP_GUIDE.md</code> (Fase B).
+            <div className="rounded border border-warning/30 bg-warning/15 p-4 text-xs text-warning">
+              <strong>Cloudflare R2 ainda não configurado no `.env`:</strong>{" "}
+              <span className="text-foreground/85">
+                você já pode selecionar ou arrastar pastas e testar a validação
+                local, mas o envio direto para o bucket requer configurar{" "}
+                <code className="font-mono">S3_ENDPOINT</code>,{" "}
+                <code className="font-mono">S3_ACCESS_KEY_ID</code> e{" "}
+                <code className="font-mono">S3_SECRET_ACCESS_KEY</code> conforme{" "}
+                <code className="font-mono">docs/EXTERNAL_SETUP_GUIDE.md</code>.
+              </span>
             </div>
           )}
 
@@ -470,6 +480,36 @@ export function EventManager({ event, storageConfigured }: EventDetailProps) {
                 </div>
               </div>
 
+              {/* Zona de Drag & Drop (sem gerar miniaturas locais) */}
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (!isUploading) setIsDraggingOver(true);
+                }}
+                onDragLeave={() => setIsDraggingOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDraggingOver(false);
+                  if (!isUploading && e.dataTransfer.files?.length) {
+                    handleFilesSelected(e.dataTransfer.files);
+                  }
+                }}
+                className={`flex flex-col items-center justify-center gap-2 rounded border border-dashed p-6 text-center transition-colors ${
+                  isDraggingOver
+                    ? "border-primary bg-primary/10"
+                    : "border-border bg-background hover:border-primary/50"
+                }`}
+              >
+                <UploadCloud className="h-7 w-7 text-primary" />
+                <p className="text-sm font-medium text-foreground">
+                  Arraste fotos ou pastas aqui para enviar em lote
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  JPG, PNG ou WebP · Sem pré-visualização local para não travar o
+                  navegador em lotes de milhares de arquivos
+                </p>
+              </div>
+
               {queueItems.length > 0 && (
                 <div className="space-y-4 rounded-md border border-border p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -536,7 +576,7 @@ export function EventManager({ event, storageConfigured }: EventDetailProps) {
                   </div>
 
                   {uploadError && (
-                    <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+                    <p className="rounded border border-error/30 bg-error/15 p-3 text-xs text-error">
                       {uploadError}
                     </p>
                   )}

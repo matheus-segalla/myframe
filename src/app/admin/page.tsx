@@ -1,5 +1,9 @@
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
+import { AdminEventsPanel } from "@/components/admin-events-panel";
+import { AdminOrdersPanel } from "@/components/admin-orders-panel";
 import { AdminPhotographersPanel } from "@/components/admin-photographers-panel";
+import { AdminTakedownsPanel } from "@/components/admin-takedowns-panel";
 import { SignOutButton } from "@/components/sign-out-button";
 import {
   Card,
@@ -18,49 +22,127 @@ export default async function AdminPage() {
   const settings = await getPlatformSettings();
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Painel Administrativo</h1>
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-30 border-b border-border bg-card">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-primary text-primary-foreground">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            <div>
+              <span className="font-serif text-lg font-semibold tracking-tight">
+                MYFRAME Admin
+              </span>
+              <p className="font-mono text-[11px] text-muted-foreground">
+                {session.user.email}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 text-xs sm:text-sm">
+            <Link
+              href="/"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Vitrine Pública
+            </Link>
+            <Link
+              href="/painel"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Painel Fotógrafo
+            </Link>
+            <SignOutButton />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-[1360px] space-y-6 px-4 py-8 sm:px-6">
+        <div className="space-y-1">
+          <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+            Painel Administrativo
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Sessão admin: {session.user.email}
+            Moderação LGPD, aprovação de fotógrafos, visibilidade de eventos e
+            auditoria de repasses.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <Link href="/" className="text-sm underline">
-            Início
-          </Link>
-          <SignOutButton />
-        </div>
-      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Fotógrafos Cadastrados</CardTitle>
-          <CardDescription>
-            Aprove ou suspenda contas de fotógrafos (todas as ações são
-            registradas em <code>audit_logs</code>).
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <AdminPhotographersPanel />
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Fila de Takedown LGPD</CardTitle>
+            <CardDescription>
+              Solicitações de remoção de imagem (prioridade visual para casos
+              envolvendo menores). O botão de remoção marca a foto como{" "}
+              <code className="font-mono">removed</code>, grava{" "}
+              <code className="font-mono">audit_logs</code> e aciona a
+              Cloudflare Cache Purge API.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AdminTakedownsPanel />
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Parâmetros Configuráveis (`platform_settings`)</CardTitle>
-          <CardDescription>
-            Valores técnicos flexíveis sujeitos à validação jurídica/comercial
-            pré-Produção.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <pre className="overflow-x-auto rounded-md bg-secondary p-4 text-xs">
-            {JSON.stringify(settings, null, 2)}
-          </pre>
-        </CardContent>
-      </Card>
-    </main>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Fotógrafos Cadastrados</CardTitle>
+            <CardDescription>
+              Aprove ou suspenda contas de fotógrafos (todas as ações são
+              registradas em <code className="font-mono">audit_logs</code>).
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AdminPhotographersPanel />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">
+              Eventos (Publicar / Ocultar)
+            </CardTitle>
+            <CardDescription>
+              Controle de visibilidade das galerias publicadas na vitrine.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AdminEventsPanel />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">
+              Pedidos e Repasses (Split 1:1)
+            </CardTitle>
+            <CardDescription>
+              Últimos 50 pedidos com comissão da plataforma e repasse líquido ao
+              fotógrafo.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AdminOrdersPanel />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">
+              Parâmetros Configuráveis (<code className="font-mono">platform_settings</code>)
+            </CardTitle>
+            <CardDescription>
+              Valores técnicos flexíveis sujeitos à validação jurídica/comercial
+              pré-Produção.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <pre className="overflow-x-auto rounded border border-border bg-secondary p-4 font-mono text-xs text-foreground">
+              {JSON.stringify(settings, null, 2)}
+            </pre>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
   );
 }

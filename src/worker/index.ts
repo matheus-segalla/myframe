@@ -5,10 +5,16 @@ import {
   type MediaProcessPhotoPayload,
 } from "@/lib/queue";
 import { processUploadedPhoto } from "@/modules/media";
+import {
+  cleanupOrphanPhotos,
+  purgeExpiredRetentionPhotos,
+} from "@/modules/media/maintenance";
 import { refreshExpiringMercadoPagoTokens } from "@/modules/payments";
 
 const SYSTEM_PING_QUEUE = "system.ping";
 const MP_REFRESH_QUEUE = "payments.refresh-mp-tokens";
+const MEDIA_ORPHAN_GC_QUEUE = "media.orphan-gc";
+const MEDIA_RETENTION_PURGE_QUEUE = "media.retention-purge";
 
 async function main() {
   const connectionString =
@@ -40,6 +46,16 @@ async function main() {
   });
 
   await boss.createQueue(MP_REFRESH_QUEUE, {
+    retryLimit: 2,
+    retryBackoff: true,
+  });
+
+  await boss.createQueue(MEDIA_ORPHAN_GC_QUEUE, {
+    retryLimit: 2,
+    retryBackoff: true,
+  });
+
+  await boss.createQueue(MEDIA_RETENTION_PURGE_QUEUE, {
     retryLimit: 2,
     retryBackoff: true,
   });
@@ -78,6 +94,32 @@ async function main() {
   );
 
   await boss.schedule(MP_REFRESH_QUEUE, "0 * * * *", {});
+
+  await boss.work(
+    MEDIA_ORPHAN_GC_QUEUE,
+    { pollingIntervalSeconds: 60 },
+    async () => {
+      const removed = await cleanupOrphanPhotos();
+      if (removed > 0) {
+        console.log(`[worker] GC semanal removeu ${removed} foto(s) órfã(s).`);
+      }
+    },
+  );
+  await boss.schedule(MEDIA_ORPHAN_GC_QUEUE, "0 3 * * 0", {});
+
+  await boss.work(
+    MEDIA_RETENTION_PURGE_QUEUE,
+    { pollingIntervalSeconds: 60 },
+    async () => {
+      const purged = await purgeExpiredRetentionPhotos();
+      if (purged > 0) {
+        console.log(
+          `[worker] Expurgo diário de retenção removeu ${purged} foto(s) expirada(s).`,
+        );
+      }
+    },
+  );
+  await boss.schedule(MEDIA_RETENTION_PURGE_QUEUE, "0 4 * * *", {});
 
   console.log(
     `[worker] Pronto e consumindo '${MEDIA_PROCESS_PHOTO_QUEUE}' e '${SYSTEM_PING_QUEUE}'.`,

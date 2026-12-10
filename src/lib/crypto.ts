@@ -1,4 +1,11 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
 import { env } from "@/lib/env";
 
 function getEncryptionKey(): Buffer {
@@ -41,4 +48,50 @@ export function decryptSecret(payload: string): string {
 
 export function sha256Hex(value: string): string {
   return createHash("sha256").update(value).digest("hex");
+}
+
+export function signHmacToken(
+  payload: Record<string, unknown>,
+  ttlSeconds: number,
+): string {
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const data = Buffer.from(JSON.stringify({ ...payload, exp }), "utf8").toString(
+    "base64url",
+  );
+  const sig = createHmac("sha256", env.BETTER_AUTH_SECRET)
+    .update(data)
+    .digest("base64url");
+  return `${data}.${sig}`;
+}
+
+export function verifyHmacToken<T extends Record<string, unknown>>(
+  token: string,
+): T | null {
+  const dotIdx = token.indexOf(".");
+  if (dotIdx <= 0) return null;
+
+  const data = token.slice(0, dotIdx);
+  const sig = token.slice(dotIdx + 1);
+  if (!data || !sig) return null;
+
+  const expectedSig = createHmac("sha256", env.BETTER_AUTH_SECRET)
+    .update(data)
+    .digest("base64url");
+
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expectedBuf = Buffer.from(expectedSig, "utf8");
+  if (sigBuf.length !== expectedBuf.length) return null;
+  if (!timingSafeEqual(sigBuf, expectedBuf)) return null;
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(data, "base64url").toString("utf8"),
+    ) as T & { exp?: number };
+    if (typeof parsed.exp !== "number" || parsed.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
 }
