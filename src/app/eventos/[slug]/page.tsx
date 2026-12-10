@@ -11,6 +11,7 @@ import {
   getPrivateEventCookieName,
   verifyPrivateEventCookieValue,
 } from "@/lib/private-event-cookie";
+import { getServerSession } from "@/modules/auth";
 import { getPublicEventBySlug } from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
@@ -59,13 +60,18 @@ export default async function PublicEventPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const event = await getPublicEventBySlug(slug);
+  const [event, session] = await Promise.all([
+    getPublicEventBySlug(slug),
+    getServerSession(),
+  ]);
 
   if (!event) {
     notFound();
   }
 
-  if (event.isPrivate) {
+  const isAdmin = session?.user.role === "admin";
+
+  if (event.isPrivate && !isAdmin) {
     const cookieStore = await cookies();
     const cookieVal = cookieStore.get(getPrivateEventCookieName(event.id))?.value;
     const unlocked = verifyPrivateEventCookieValue({

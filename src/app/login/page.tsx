@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,14 +13,27 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { signIn } from "@/lib/auth-client";
+import { signIn, useSession } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { data: session, isPending } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isPending || !session?.user) return;
+    const role = (session.user as { role?: string }).role;
+    if (role === "admin") {
+      router.replace("/admin");
+    } else if (role === "photographer") {
+      router.replace("/painel");
+    } else {
+      router.replace("/");
+    }
+  }, [isPending, session, router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

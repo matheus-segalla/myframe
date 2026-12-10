@@ -4,8 +4,9 @@ import { ArrowLeft, UploadCloud } from "lucide-react";
 import { EventManager } from "@/components/event-manager";
 import { PhotographerHeader } from "@/components/photographer-header";
 import { Badge } from "@/components/ui/badge";
+import { prisma } from "@/lib/prisma";
 import { isStorageConfigured } from "@/lib/storage";
-import { getSessionPhotographer } from "@/modules/auth";
+import { getSessionPhotographerOrAdmin } from "@/modules/auth";
 import { getPhotographerEventById } from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
@@ -15,10 +16,26 @@ export default async function PainelEventoDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { profile } = await getSessionPhotographer();
+  const { profile, isAdminGlobalView } = await getSessionPhotographerOrAdmin();
   const { id } = await params;
 
-  const event = await getPhotographerEventById(profile.id, id);
+  let targetPhotographerId = profile?.id;
+  if (isAdminGlobalView) {
+    const anyEvent = await prisma.event.findFirst({
+      where: { id, deletedAt: null },
+      select: { photographerId: true },
+    });
+    if (!anyEvent) {
+      notFound();
+    }
+    targetPhotographerId = anyEvent.photographerId;
+  }
+
+  if (!targetPhotographerId) {
+    notFound();
+  }
+
+  const event = await getPhotographerEventById(targetPhotographerId, id);
   if (!event) {
     notFound();
   }

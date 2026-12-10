@@ -18,7 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { env } from "@/lib/env";
-import { getSessionPhotographer } from "@/modules/auth";
+import { getSessionPhotographerOrAdmin } from "@/modules/auth";
 import { listPhotographerEvents } from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
@@ -46,14 +46,48 @@ function formatCurrency(cents: number) {
   });
 }
 
-export default async function PainelFotografoPage() {
-  const { session, profile } = await getSessionPhotographer();
+export default async function PainelFotografoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ photographerId?: string }>;
+}) {
+  const { photographerId } = await searchParams;
+  const { session, profile, isAdminGlobalView } =
+    await getSessionPhotographerOrAdmin(photographerId);
+
+  if (!profile) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <PhotographerHeader activeRoute="dashboard" />
+        <main className="mx-auto max-w-[1360px] px-4 py-12 sm:px-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Nenhum fotógrafo cadastrado ainda</CardTitle>
+              <CardDescription>
+                Use a Central de Visão Global do Admin para acompanhar novos
+                cadastros assim que existirem.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/admin/visao-global"
+                className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground"
+              >
+                Voltar para Visão Global
+              </Link>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
   const badge =
     statusMap[profile.status as keyof typeof statusMap] ??
     statusMap.pending_approval;
 
   const events =
-    profile.status === "active"
+    profile.status === "active" || isAdminGlobalView
       ? await listPhotographerEvents(profile.id)
       : [];
 
@@ -64,11 +98,18 @@ export default async function PainelFotografoPage() {
       <main className="mx-auto max-w-[1360px] space-y-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
-              Painel do Fotógrafo
-            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+                Painel do Fotógrafo
+              </h1>
+              {isAdminGlobalView && (
+                <Badge variant="default">Visão Global (Admin)</Badge>
+              )}
+            </div>
             <p className="text-sm text-muted-foreground">
-              {session.user.name} ·{" "}
+              {isAdminGlobalView
+                ? `Inspecionando estúdio: ${profile.displayName} · `
+                : `${session.user.name} · `}
               <span className="font-mono text-xs">{session.user.email}</span>
             </p>
           </div>

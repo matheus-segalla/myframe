@@ -41,6 +41,12 @@ export default async function AdminPage() {
 
           <div className="flex items-center gap-3 text-xs sm:text-sm">
             <Link
+              href="/admin/visao-global"
+              className="inline-flex h-8 items-center rounded-lg border border-primary/30 bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/15"
+            >
+              Visão Global
+            </Link>
+            <Link
               href="/"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >

@@ -44,6 +44,41 @@ export async function getSessionPhotographer() {
   return { session, profile };
 }
 
+export async function getSessionPhotographerOrAdmin(
+  targetPhotographerId?: string,
+): Promise<{
+  session: AuthSession;
+  profile: PhotographerProfile | null;
+  isAdminGlobalView: boolean;
+}> {
+  const session = await requireSession();
+
+  if (session.user.role === "admin") {
+    const profile = targetPhotographerId
+      ? await prisma.photographerProfile.findUnique({
+          where: { id: targetPhotographerId },
+        })
+      : await prisma.photographerProfile.findFirst({
+          orderBy: { createdAt: "asc" },
+        });
+    return { session, profile, isAdminGlobalView: true };
+  }
+
+  if (session.user.role !== "photographer") {
+    redirect("/login");
+  }
+
+  const profile = await prisma.photographerProfile.findUnique({
+    where: { userId: session.user.id },
+  });
+
+  if (!profile) {
+    redirect("/cadastro-fotografo");
+  }
+
+  return { session, profile, isAdminGlobalView: false };
+}
+
 export async function getApiPhotographer(): Promise<{
   session: AuthSession;
   profile: PhotographerProfile;

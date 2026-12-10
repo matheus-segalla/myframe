@@ -3,6 +3,7 @@ export {
   getApiPhotographer,
   getServerSession,
   getSessionPhotographer,
+  getSessionPhotographerOrAdmin,
   requireActiveApiPhotographer,
   requireAdmin,
   requireSession,

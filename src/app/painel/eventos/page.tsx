@@ -11,7 +11,7 @@ import {
 import { PhotographerHeader } from "@/components/photographer-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getSessionPhotographer } from "@/modules/auth";
+import { getSessionPhotographerOrAdmin } from "@/modules/auth";
 import { listPhotographerEvents } from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
@@ -33,10 +33,32 @@ function formatCurrency(cents: number) {
   });
 }
 
-export default async function PainelEventosPage() {
-  const { profile } = await getSessionPhotographer();
+export default async function PainelEventosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ photographerId?: string }>;
+}) {
+  const { photographerId } = await searchParams;
+  const { profile, isAdminGlobalView } =
+    await getSessionPhotographerOrAdmin(photographerId);
+
+  if (!profile) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <PhotographerHeader activeRoute="events" />
+        <main className="mx-auto max-w-[1360px] px-4 py-12 sm:px-6">
+          <Card>
+            <CardContent className="py-10 text-center text-sm text-muted-foreground">
+              Nenhum perfil de fotógrafo encontrado para exibir.
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
   const events =
-    profile.status === "active"
+    profile.status === "active" || isAdminGlobalView
       ? await listPhotographerEvents(profile.id)
       : [];
 
@@ -66,7 +88,7 @@ export default async function PainelEventosPage() {
           )}
         </div>
 
-        {profile.status !== "active" ? (
+        {profile.status !== "active" && !isAdminGlobalView ? (
           <Card>
             <CardContent className="py-10 text-center text-sm text-muted-foreground">
               Sua conta precisa estar ativa para gerenciar eventos.

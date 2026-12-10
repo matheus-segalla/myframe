@@ -21,7 +21,16 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  session: {
+    expiresIn: 60 * 60 * 24 * 30, // 30 dias
+    updateAge: 60 * 60 * 24, // renova a cada 24h de uso
+    cookieCache: {
+      enabled: true,
+      maxAge: 60, // 1 min cache assinado para resposta rápida
+    },
+  },
   advanced: {
+    useSecureCookies: env.BETTER_AUTH_URL.startsWith("https://"),
     database: {
       generateId: "uuid",
     },
