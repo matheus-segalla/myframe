@@ -122,6 +122,7 @@ model Event {
   title                  String    @db.VarChar(200)
   slug                   String    @unique @db.VarChar(160)
   description            String?   @db.Text
+  modality               String    @default("Corrida") @db.VarChar(60)
   eventDate              DateTime  @map("event_date") @db.Date
   locationCity           String    @map("location_city") @db.VarChar(100)
   locationState          String    @map("location_state") @db.Char(2)

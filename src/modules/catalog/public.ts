@@ -5,6 +5,7 @@ export interface PublicEventSummary {
   id: string;
   title: string;
   slug: string;
+  modality: string;
   eventDate: string;
   locationCity: string;
   locationState: string;
@@ -16,6 +17,7 @@ export interface PublicEventSummary {
 
 export interface PublishedEventFiltersMeta {
   cities: Array<{ city: string; state: string }>;
+  modalities: string[];
   datesByCity: Record<string, string[]>;
 }
 
@@ -64,13 +66,15 @@ function formatBucketId(date: Date): string {
 }
 
 export async function listPublishedPublicEvents(
-  params?: string | { query?: string; city?: string; date?: string },
+  params?: string | { query?: string; modality?: string; city?: string; date?: string },
 ): Promise<PublicEventSummary[]> {
   const query = typeof params === "string" ? params : params?.query;
+  const modality = typeof params === "string" ? undefined : params?.modality;
   const city = typeof params === "string" ? undefined : params?.city;
   const date = typeof params === "string" ? undefined : params?.date;
 
   const trimmed = query?.trim();
+  const trimmedModality = modality?.trim();
   const trimmedCity = city?.trim();
   const parsedDate =
     date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00.000Z`) : null;
@@ -85,10 +89,14 @@ export async function listPublishedPublicEvents(
         ? {
             OR: [
               { title: { contains: trimmed, mode: "insensitive" } },
+              { modality: { contains: trimmed, mode: "insensitive" } },
               { locationCity: { contains: trimmed, mode: "insensitive" } },
               { description: { contains: trimmed, mode: "insensitive" } },
             ],
           }
+        : {}),
+      ...(trimmedModality
+        ? { modality: { equals: trimmedModality, mode: "insensitive" } }
         : {}),
       ...(trimmedCity
         ? { locationCity: { contains: trimmedCity, mode: "insensitive" } }
@@ -119,6 +127,7 @@ export async function listPublishedPublicEvents(
     id: ev.id,
     title: ev.title,
     slug: ev.slug,
+    modality: ev.modality,
     eventDate: ev.eventDate.toISOString(),
     locationCity: ev.locationCity,
     locationState: ev.locationState,
@@ -141,15 +150,21 @@ export async function listPublishedEventLocations(): Promise<PublishedEventFilte
     select: {
       locationCity: true,
       locationState: true,
+      modality: true,
       eventDate: true,
     },
   });
 
   const cityMap = new Map<string, string>();
+  const modalitySet = new Set<string>();
   const datesMap = new Map<string, Set<string>>();
 
   for (const row of rows) {
     const city = row.locationCity.trim();
+    const modality = row.modality.trim();
+    if (modality) {
+      modalitySet.add(modality);
+    }
     if (!city) continue;
 
     if (!cityMap.has(city)) {
@@ -169,12 +184,16 @@ export async function listPublishedEventLocations(): Promise<PublishedEventFilte
     .map(([city, state]) => ({ city, state }))
     .sort((a, b) => a.city.localeCompare(b.city, "pt-BR"));
 
+  const modalities = Array.from(modalitySet).sort((a, b) =>
+    a.localeCompare(b, "pt-BR"),
+  );
+
   const datesByCity: Record<string, string[]> = {};
   for (const [city, dateSet] of datesMap.entries()) {
     datesByCity[city] = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
   }
 
-  return { cities, datesByCity };
+  return { cities, modalities, datesByCity };
 }
 
 export async function getPublicEventBySlug(slug: string) {
@@ -248,6 +267,7 @@ export async function getPublicEventBySlug(slug: string) {
     title: event.title,
     slug: event.slug,
     description: event.description,
+    modality: event.modality,
     eventDate: event.eventDate.toISOString(),
     locationCity: event.locationCity,
     locationState: event.locationState,

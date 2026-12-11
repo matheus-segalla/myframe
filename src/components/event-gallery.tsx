@@ -5,8 +5,10 @@ import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import {
   Camera,
   Check,
+  ChevronDown,
   Clock,
   Flag,
+  Folder,
   Plus,
   ScanFace,
   ShoppingBag,
@@ -370,27 +372,30 @@ export function EventGallery({ event }: EventGalleryProps) {
 
   return (
     <div className="pb-24">
-      {/* Barra sticky de filtros: Reconhecimento Facial + Subálbuns + Faixa de Horário */}
-      <div className="sticky top-[61px] z-20 border-b border-border bg-background/95 backdrop-blur-sm sm:top-[65px]">
-        <div className="mx-auto max-w-[1360px] space-y-2.5 px-4 py-3 sm:px-6">
-          {event.allowFaceSearch !== false && (
-            <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Barra sticky unificada: Busca Facial em destaque + Selects de Horário e Álbum */}
+      <div className="sticky top-[61px] z-20 border-b border-border bg-card/95 backdrop-blur-sm sm:top-[65px]">
+        <div className="mx-auto flex max-w-[1360px] flex-col gap-2.5 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+            {event.allowFaceSearch !== false && (
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
-                  size="sm"
                   variant={faceFilter ? "outline" : "default"}
                   onClick={() => setFaceModalOpen(true)}
-                  className="min-h-11 gap-1.5 sm:min-h-9"
+                  className={
+                    faceFilter
+                      ? "h-11 w-full gap-2 sm:w-auto"
+                      : "h-11 w-full gap-2 bg-[#5844ED] text-white hover:bg-[#7C3AED] sm:w-auto"
+                  }
                 >
-                  <ScanFace className="h-4 w-4" />
-                  {faceFilter
-                    ? "Buscar com outra foto"
-                    : "Encontrar minhas fotos (Reconhecimento Facial)"}
+                  <ScanFace className="h-4 w-4 shrink-0" />
+                  <span>
+                    {faceFilter ? "Trocar selfie" : "Encontrar com selfie"}
+                  </span>
                 </Button>
 
                 {faceFilter && (
-                  <div className="inline-flex min-h-9 items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1 pl-1.5 pr-2 text-xs font-medium text-primary tabular-nums">
+                  <div className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1 pl-1.5 pr-2 text-xs font-medium text-primary tabular-nums">
                     {faceFilter.previewUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -400,86 +405,105 @@ export function EventGallery({ event }: EventGalleryProps) {
                       />
                     )}
                     <span>
-                      Filtro facial ativo ({faceFilter.photoIds.length}{" "}
+                      {faceFilter.photoIds.length}{" "}
                       {faceFilter.photoIds.length === 1
                         ? "foto encontrada"
                         : "fotos encontradas"}
-                      )
                     </span>
                     <button
                       type="button"
                       onClick={clearFaceFilter}
                       aria-label="Limpar filtro facial"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-150 ease-out hover:bg-primary/20 cursor-pointer"
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 ease-out hover:bg-primary/20"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 )}
               </div>
-            </div>
-          )}
+            )}
 
-          {event.albums.length > 0 && (
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
-              <button
-                type="button"
-                onClick={() => setSelectedAlbumId("")}
-                className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium tabular-nums transition-colors duration-150 ease-out cursor-pointer ${
-                  selectedAlbumId === ""
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
+            {event.allowFaceSearch !== false &&
+              (event.timeBuckets.length > 0 || event.albums.length > 0) && (
+                <span
+                  aria-hidden="true"
+                  className="hidden h-6 w-px bg-border lg:block"
+                />
+              )}
+
+            {(event.timeBuckets.length > 0 || event.albums.length > 0) && (
+              <div
+                className={`grid gap-2 sm:flex sm:items-center ${
+                  event.timeBuckets.length > 0 && event.albums.length > 0
+                    ? "grid-cols-2"
+                    : "grid-cols-1"
                 }`}
               >
-                Todas ({event.totalReadyPhotos})
-              </button>
-              {event.albums.map((album) => (
-                <button
-                  key={album.id}
-                  type="button"
-                  onClick={() => setSelectedAlbumId(album.id)}
-                  className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium tabular-nums transition-colors duration-150 ease-out cursor-pointer ${
-                    selectedAlbumId === album.id
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  }`}
-                >
-                  {album.name} ({album.photoCount})
-                </button>
-              ))}
-            </div>
-          )}
+                {event.timeBuckets.length > 0 && (
+                  <div className="relative sm:min-w-[200px]">
+                    <Clock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <select
+                      aria-label="Filtrar por horário"
+                      value={selectedTimeBucket}
+                      onChange={(e) => setSelectedTimeBucket(e.target.value)}
+                      className="flex h-11 w-full appearance-none rounded-lg border border-input bg-background pl-9 pr-8 text-xs font-medium text-foreground tabular-nums transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:text-sm"
+                    >
+                      <option value="">Todos os horários</option>
+                      {event.timeBuckets.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.label} ({b.count})
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  </div>
+                )}
 
-          {event.timeBuckets.length > 0 && (
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
-              <Clock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                {event.albums.length > 0 && (
+                  <div className="relative sm:min-w-[200px]">
+                    <Folder className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <select
+                      aria-label="Filtrar por álbum"
+                      value={selectedAlbumId}
+                      onChange={(e) => setSelectedAlbumId(e.target.value)}
+                      className="flex h-11 w-full appearance-none rounded-lg border border-input bg-background pl-9 pr-8 text-xs font-medium text-foreground tabular-nums transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:text-sm"
+                    >
+                      <option value="">
+                        Todos os álbuns ({event.totalReadyPhotos})
+                      </option>
+                      {event.albums.map((album) => (
+                        <option key={album.id} value={album.id}>
+                          {album.name} ({album.photoCount})
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="hidden shrink-0 items-center gap-3 lg:flex">
+            {(selectedTimeBucket || selectedAlbumId || faceFilter) && (
               <button
                 type="button"
-                onClick={() => setSelectedTimeBucket("")}
-                className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3 py-1 text-[11px] font-medium transition-colors duration-150 ease-out cursor-pointer ${
-                  selectedTimeBucket === ""
-                    ? "border-primary bg-primary/15 text-primary"
-                    : "border-border bg-card text-muted-foreground hover:text-foreground"
-                }`}
+                onClick={() => {
+                  setSelectedTimeBucket("");
+                  setSelectedAlbumId("");
+                  clearFaceFilter();
+                }}
+                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-secondary hover:text-foreground"
               >
-                Todos os horários
+                <X className="h-3.5 w-3.5" />
+                Limpar filtros
               </button>
-              {event.timeBuckets.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => setSelectedTimeBucket(b.id)}
-                  className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3 py-1 text-[11px] font-medium tabular-nums transition-colors duration-150 ease-out cursor-pointer ${
-                    selectedTimeBucket === b.id
-                      ? "border-primary bg-primary/15 text-primary"
-                      : "border-border bg-card text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {b.label} ({b.count})
-                </button>
-              ))}
-            </div>
-          )}
+            )}
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {allPhotos.length.toLocaleString("pt-BR")}{" "}
+              {allPhotos.length === 1 ? "foto exibida" : "fotos exibidas"}
+            </span>
+          </div>
         </div>
       </div>
 

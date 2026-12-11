@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Camera,
   MapPin,
-  ScanFace,
 } from "lucide-react";
 import { EventGallery } from "@/components/event-gallery";
 import { PrivateEventGate } from "@/components/private-event-gate";
@@ -124,8 +123,8 @@ export default async function PublicEventPage({
           </>
         )}
 
-        <div className="relative mx-auto flex min-h-[240px] max-w-[1360px] flex-col justify-between gap-6 px-4 py-6 sm:min-h-[300px] sm:px-6 sm:py-10">
-          {/* Topo: voltar + selos */}
+        <div className="relative mx-auto flex min-h-[176px] max-w-[1360px] flex-col justify-between gap-4 px-4 py-5 sm:min-h-[216px] sm:px-6 sm:py-7">
+          {/* Topo: voltar + badge privado se aplicável */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <Link
               href="/eventos"
@@ -136,32 +135,31 @@ export default async function PublicEventPage({
             </Link>
 
             <div className="flex flex-wrap items-center gap-2">
+              {event.modality && (
+                <span className="inline-flex items-center rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-medium text-zinc-200 backdrop-blur-xs">
+                  {event.modality}
+                </span>
+              )}
               {event.isPrivate && (
                 <Badge variant="warning">Galeria privada</Badge>
-              )}
-              {event.allowFaceSearch && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6d5bf5]/40 bg-[#5844ed]/25 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs">
-                  <ScanFace className="h-3.5 w-3.5 text-[#a78bfa]" />
-                  Busca por selfie disponível
-                </span>
               )}
             </div>
           </div>
 
           {/* Conteúdo principal da capa */}
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl space-y-3">
-              <h1 className="text-2xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-4xl lg:text-[42px]">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-3xl space-y-2">
+              <h1 className="text-2xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-3xl lg:text-[40px]">
                 {event.title}
               </h1>
 
               {event.description && (
-                <p className="max-w-2xl text-sm leading-relaxed text-zinc-300">
+                <p className="line-clamp-2 max-w-2xl text-sm leading-relaxed text-zinc-300">
                   {event.description}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-zinc-300 sm:text-sm">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-0.5 text-xs text-zinc-300 sm:text-sm">
                 <span className="inline-flex items-center gap-2">
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-[10px] font-semibold text-white">
                     {getInitials(event.photographer.displayName)}
@@ -171,14 +169,14 @@ export default async function PublicEventPage({
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4 text-zinc-400" />
+                  <MapPin className="h-3.5 w-3.5 text-zinc-400" />
                   {event.locationCity}/{event.locationState}
                 </span>
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <CalendarDays className="h-4 w-4 text-zinc-400" />
+                  <CalendarDays className="h-3.5 w-3.5 text-zinc-400" />
                   {new Date(event.eventDate).toLocaleDateString("pt-BR", {
                     day: "2-digit",
-                    month: "long",
+                    month: "short",
                     year: "numeric",
                     timeZone: "UTC",
                   })}
@@ -186,22 +184,20 @@ export default async function PublicEventPage({
               </div>
             </div>
 
-            {/* Resumo numérico da galeria */}
-            <div className="flex shrink-0 items-center gap-4 self-start rounded-xl border border-white/12 bg-black/40 px-4 py-3 backdrop-blur-xs lg:self-end">
-              <div>
-                <p className="text-[11px] text-zinc-400">Fotos na galeria</p>
-                <p className="inline-flex items-center gap-1.5 text-base font-semibold text-white tabular-nums">
-                  <Camera className="h-4 w-4 text-[#7c3aed]" />
-                  {event.totalReadyPhotos.toLocaleString("pt-BR")}
-                </p>
-              </div>
-              <div className="h-8 w-px bg-white/15" />
-              <div>
-                <p className="text-[11px] text-zinc-400">A partir de</p>
-                <p className="text-base font-semibold text-white tabular-nums">
+            {/* Resumo numérico compacto */}
+            <div className="inline-flex shrink-0 items-center gap-3 self-start rounded-xl border border-white/12 bg-black/40 px-3.5 py-2 backdrop-blur-xs lg:self-end">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white tabular-nums sm:text-sm">
+                <Camera className="h-4 w-4 text-[#7c3aed]" />
+                {event.totalReadyPhotos.toLocaleString("pt-BR")}{" "}
+                {event.totalReadyPhotos === 1 ? "foto" : "fotos"}
+              </span>
+              <span className="h-4 w-px bg-white/15" />
+              <span className="text-xs text-zinc-300 tabular-nums sm:text-sm">
+                A partir de{" "}
+                <strong className="font-semibold text-white">
                   {formatBrl(event.defaultPhotoPriceCents)}
-                </p>
-              </div>
+                </strong>
+              </span>
             </div>
           </div>
         </div>

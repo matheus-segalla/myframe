@@ -8,6 +8,7 @@ export const createEventSchema = z
   .object({
     title: z.string().trim().min(3, "Título deve ter ao menos 3 caracteres").max(200),
     description: z.string().trim().max(3000).optional().nullable(),
+    modality: z.string().trim().min(2, "Selecione a modalidade").max(60),
     eventDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Data do evento inválida (YYYY-MM-DD)"),
@@ -53,6 +54,7 @@ export const updateEventSchema = z
   .object({
     title: z.string().trim().min(3).max(200).optional(),
     description: z.string().trim().max(3000).optional().nullable(),
+    modality: z.string().trim().min(2).max(60).optional(),
     eventDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -211,6 +213,7 @@ export async function createPhotographerEvent(params: {
         title: input.title,
         slug,
         description: input.description || null,
+        modality: input.modality,
         eventDate: eventDateObj,
         locationCity: input.locationCity,
         locationState: input.locationState,
@@ -291,6 +294,7 @@ export async function updatePhotographerEvent(params: {
 
   if (input.title !== undefined) updateData.title = input.title;
   if (input.description !== undefined) updateData.description = input.description;
+  if (input.modality !== undefined) updateData.modality = input.modality;
   if (input.eventDate !== undefined) {
     updateData.eventDate = new Date(`${input.eventDate}T00:00:00.000Z`);
   }

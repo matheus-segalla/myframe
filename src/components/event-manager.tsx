@@ -34,6 +34,11 @@ import {
   type UploadItemStatus,
   type UploadQueueItem,
 } from "@/lib/batch-uploader";
+import {
+  BRAZIL_STATES,
+  EVENT_MODALITIES,
+  getCitiesForState,
+} from "@/lib/event-constants";
 
 interface AlbumItem {
   id: string;
@@ -59,6 +64,7 @@ export interface EventDetailProps {
     title: string;
     slug: string;
     description: string | null;
+    modality?: string;
     eventDate: string;
     locationCity: string;
     locationState: string;
@@ -119,6 +125,9 @@ export function EventManager({
 
   // Estado de Configurações do Evento
   const [status, setStatus] = useState(event.status);
+  const [modality, setModality] = useState(event.modality ?? "Corrida");
+  const [locationState, setLocationState] = useState(event.locationState);
+  const [locationCity, setLocationCity] = useState(event.locationCity);
   const [priceBrl, setPriceBrl] = useState(
     (event.defaultPhotoPriceCents / 100).toFixed(2).replace(".", ","),
   );
@@ -387,6 +396,9 @@ export function EventManager({
         body: JSON.stringify({
           defaultPhotoPriceCents: priceCents,
           status,
+          modality,
+          locationState,
+          locationCity,
           isPrivate,
           allowFaceSearch,
           ...(newAccessCode.trim() ? { accessCode: newAccessCode.trim() } : {}),
@@ -1030,6 +1042,67 @@ export function EventManager({
                     onChange={(e) => setPriceBrl(e.target.value)}
                     className="h-11 tabular-nums sm:h-10"
                   />
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="editModality">Modalidade</Label>
+                  <select
+                    id="editModality"
+                    value={modality}
+                    onChange={(e) => setModality(e.target.value)}
+                    className="flex h-11 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 sm:h-10"
+                  >
+                    {!EVENT_MODALITIES.includes(
+                      modality as (typeof EVENT_MODALITIES)[number],
+                    ) &&
+                      modality && <option value={modality}>{modality}</option>}
+                    {EVENT_MODALITIES.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="editState">UF</Label>
+                  <select
+                    id="editState"
+                    value={locationState}
+                    onChange={(e) => {
+                      const nextUf = e.target.value;
+                      setLocationState(nextUf);
+                      const cities = getCitiesForState(nextUf);
+                      setLocationCity(cities[0] ?? "");
+                    }}
+                    className="flex h-11 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 sm:h-10"
+                  >
+                    {BRAZIL_STATES.map((st) => (
+                      <option key={st.uf} value={st.uf}>
+                        {st.uf} — {st.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="editCity">Cidade</Label>
+                  <select
+                    id="editCity"
+                    value={locationCity}
+                    onChange={(e) => setLocationCity(e.target.value)}
+                    className="flex h-11 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 sm:h-10"
+                  >
+                    {getCitiesForState(locationState, locationCity).map(
+                      (cityName) => (
+                        <option key={cityName} value={cityName}>
+                          {cityName}
+                        </option>
+                      ),
+                    )}
+                  </select>
                 </div>
               </div>
 

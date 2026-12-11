@@ -11,6 +11,7 @@ import {
   ScanFace,
   Search,
   SlidersHorizontal,
+  Tag,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -23,6 +24,7 @@ interface FilteredEventItem {
   id: string;
   title: string;
   slug: string;
+  modality: string;
   eventDate: string;
   locationCity: string;
   locationState: string;
@@ -31,18 +33,10 @@ interface FilteredEventItem {
 }
 
 interface HeroFaceSearchTriggerProps {
+  availableModalities: string[];
   availableCities: Array<{ city: string; state: string }>;
   datesByCity?: Record<string, string[]>;
 }
-
-const MODALIDADES = [
-  "Corrida",
-  "Maratona",
-  "Ciclismo",
-  "MTB",
-  "Triathlon",
-  "Futebol",
-];
 
 function formatEventDate(value: string): string {
   return new Intl.DateTimeFormat("pt-BR", {
@@ -60,6 +54,7 @@ function formatBrDateFromIso(isoDate: string): string {
 }
 
 export function HeroFaceSearchTrigger({
+  availableModalities,
   availableCities,
   datesByCity = {},
 }: HeroFaceSearchTriggerProps) {
@@ -91,7 +86,7 @@ export function HeroFaceSearchTrigger({
 
     try {
       const params = new URLSearchParams({
-        q: modality.trim(),
+        modality: modality.trim(),
         city: city.trim(),
         date: date.trim(),
       });
@@ -148,7 +143,7 @@ export function HeroFaceSearchTrigger({
           <ArrowRight className="h-3.5 w-3.5 shrink-0" />
         </button>
         <span className="text-xs text-muted-foreground">
-          Pré-filtro obrigatório por cidade, data e modalidade
+          Pré-filtro obrigatório por modalidade, cidade e data
         </span>
       </div>
 
@@ -166,34 +161,37 @@ export function HeroFaceSearchTrigger({
       >
         <div className="space-y-5 p-5">
           <form onSubmit={handleFilterSubmit} className="space-y-4">
-            {/* Modalidade * */}
-            <div className="space-y-2">
-              <Label>
-                Modalidade do evento <span className="text-error">*</span>
-              </Label>
-              <div className="flex flex-wrap gap-2">
-                {MODALIDADES.map((item) => {
-                  const active = modality === item;
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setModality(active ? "" : item)}
-                      className={`inline-flex min-h-9 cursor-pointer items-center rounded-full border px-3.5 py-1 text-xs font-medium transition-colors duration-150 ease-out ${
-                        active
-                          ? "border-[#5844ED] bg-[#5844ED] text-white"
-                          : "border-border bg-background text-muted-foreground hover:border-[#5844ED]/40 hover:text-foreground"
-                      }`}
-                    >
-                      {item}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Cidade * + Data * */}
+            {/* Modalidade * + Cidade * + Data * */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="face-prefilter-modality">
+                  Modalidade do evento <span className="text-error">*</span>
+                </Label>
+                <div className="relative">
+                  <Tag className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <select
+                    id="face-prefilter-modality"
+                    required
+                    disabled={availableModalities.length === 0 || busy}
+                    value={modality}
+                    onChange={(e) => setModality(e.target.value)}
+                    className="flex h-11 w-full appearance-none rounded-lg border border-input bg-card pl-9 pr-9 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <option value="">
+                      {availableModalities.length === 0
+                        ? "Nenhuma modalidade disponível no momento"
+                        : "Selecione uma modalidade..."}
+                    </option>
+                    {availableModalities.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                </div>
+              </div>
+
               <div className="space-y-1.5">
                 <Label htmlFor="face-prefilter-city">
                   Cidade <span className="text-error">*</span>
@@ -382,6 +380,9 @@ export function HeroFaceSearchTrigger({
                           {ev.title}
                         </p>
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                          <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                            {ev.modality}
+                          </span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
                             <Calendar className="h-3 w-3 shrink-0 text-primary" />
                             {formatEventDate(ev.eventDate)}

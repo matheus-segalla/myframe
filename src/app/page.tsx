@@ -172,6 +172,7 @@ export default async function HomePage({
                   isFallbackSuggestions={!hasRealEvents}
                 />
                 <HeroFaceSearchTrigger
+                  availableModalities={filtersMeta.modalities}
                   availableCities={filtersMeta.cities}
                   datesByCity={filtersMeta.datesByCity}
                 />

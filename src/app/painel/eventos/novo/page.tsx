@@ -15,10 +15,16 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  BRAZIL_STATES,
+  EVENT_MODALITIES,
+  getCitiesForState,
+} from "@/lib/event-constants";
 
 export default function PainelNovoEventoPage() {
   const router = useRouter();
   const [title, setTitle] = useState("");
+  const [modality, setModality] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [locationCity, setLocationCity] = useState("");
   const [locationState, setLocationState] = useState("");
@@ -64,6 +70,7 @@ export default function PainelNovoEventoPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
+          modality,
           description: description || undefined,
           eventDate,
           locationCity,
@@ -119,15 +126,34 @@ export default function PainelNovoEventoPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-1.5">
-                <Label htmlFor="title">Título do evento</Label>
-                <Input
-                  id="title"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Meia Maratona de Campinas — Etapa Outono"
-                />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="title">Título do evento</Label>
+                  <Input
+                    id="title"
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Meia Maratona de Campinas — Etapa Outono"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="modality">Modalidade</Label>
+                  <select
+                    id="modality"
+                    required
+                    value={modality}
+                    onChange={(e) => setModality(e.target.value)}
+                    className="flex h-11 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 sm:h-10"
+                  >
+                    <option value="">Selecione a modalidade...</option>
+                    {EVENT_MODALITIES.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
@@ -142,27 +168,46 @@ export default function PainelNovoEventoPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="locationCity">Cidade</Label>
-                  <Input
-                    id="locationCity"
-                    required
-                    value={locationCity}
-                    onChange={(e) => setLocationCity(e.target.value)}
-                    placeholder="Campinas"
-                  />
-                </div>
-                <div className="space-y-1.5">
                   <Label htmlFor="locationState">UF</Label>
-                  <Input
+                  <select
                     id="locationState"
                     required
-                    maxLength={2}
                     value={locationState}
-                    onChange={(e) =>
-                      setLocationState(e.target.value.toUpperCase())
-                    }
-                    placeholder="SP"
-                  />
+                    onChange={(e) => {
+                      setLocationState(e.target.value);
+                      setLocationCity("");
+                    }}
+                    className="flex h-11 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 sm:h-10"
+                  >
+                    <option value="">Selecione a UF...</option>
+                    {BRAZIL_STATES.map((st) => (
+                      <option key={st.uf} value={st.uf}>
+                        {st.uf} — {st.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="locationCity">Cidade</Label>
+                  <select
+                    id="locationCity"
+                    required
+                    disabled={!locationState}
+                    value={locationCity}
+                    onChange={(e) => setLocationCity(e.target.value)}
+                    className="flex h-11 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10"
+                  >
+                    <option value="">
+                      {locationState
+                        ? "Selecione a cidade..."
+                        : "Selecione a UF primeiro"}
+                    </option>
+                    {getCitiesForState(locationState).map((cityName) => (
+                      <option key={cityName} value={cityName}>
+                        {cityName}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 

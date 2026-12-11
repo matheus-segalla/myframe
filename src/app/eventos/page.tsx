@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Calendar, ChevronDown, MapPin, Search, SlidersHorizontal } from "lucide-react";
+import { Calendar, ChevronDown, MapPin, Search, SlidersHorizontal, Tag } from "lucide-react";
 import { EventCard } from "@/components/event-card";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
@@ -34,14 +34,15 @@ function getNextWeekendIsoDate(): string {
 export default async function EventosDiscoveryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; city?: string; date?: string }>;
+  searchParams: Promise<{ q?: string; modality?: string; city?: string; date?: string }>;
 }) {
-  const { q, city, date } = await searchParams;
+  const { q, modality, city, date } = await searchParams;
   const weekendIso = getNextWeekendIsoDate();
   const isWeekendActive = date === weekendIso;
   const [events, filtersMeta] = await Promise.all([
     listPublishedPublicEvents({
       query: q,
+      modality,
       city,
       date,
     }),
@@ -49,8 +50,13 @@ export default async function EventosDiscoveryPage({
   ]);
   const hasSelectedCityInList =
     !city || filtersMeta.cities.some((c) => c.city.toLowerCase() === city.toLowerCase());
+  const availableModalities =
+    filtersMeta.modalities.length > 0 ? filtersMeta.modalities : MODALIDADES;
+  const hasSelectedModalityInList =
+    !modality ||
+    availableModalities.some((m) => m.toLowerCase() === modality.toLowerCase());
 
-  const hasFilters = Boolean(q || city || date);
+  const hasFilters = Boolean(q || modality || city || date);
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -76,17 +82,38 @@ export default async function EventosDiscoveryPage({
               method="GET"
               className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12"
             >
-              <div className="relative lg:col-span-5">
+              <div className="relative lg:col-span-3">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   name="q"
                   defaultValue={q ?? ""}
-                  placeholder="Nome do evento ou modalidade..."
+                  placeholder="Nome do evento..."
                   className="h-11 bg-card pl-10 sm:h-10"
                 />
               </div>
 
               <div className="relative lg:col-span-3">
+                <Tag className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <select
+                  name="modality"
+                  defaultValue={modality ?? ""}
+                  aria-label="Modalidade do evento"
+                  className="flex h-11 w-full appearance-none rounded-lg border border-input bg-card pl-10 pr-9 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:h-10"
+                >
+                  <option value="">Todas as modalidades</option>
+                  {!hasSelectedModalityInList && modality && (
+                    <option value={modality}>{modality}</option>
+                  )}
+                  {availableModalities.map((mod) => (
+                    <option key={mod} value={mod}>
+                      {mod}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              </div>
+
+              <div className="relative lg:col-span-2">
                 <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <select
                   name="city"
@@ -147,13 +174,15 @@ export default async function EventosDiscoveryPage({
                 <Calendar className="h-3.5 w-3.5" />
                 Este fim de semana
               </Link>
-              {MODALIDADES.map((mod) => {
-                const isActive = q?.toLowerCase() === mod.toLowerCase();
+              {availableModalities.map((mod) => {
+                const isActive = modality?.toLowerCase() === mod.toLowerCase();
                 return (
                   <Link
                     key={mod}
                     href={
-                      isActive ? "/eventos" : `/eventos?q=${encodeURIComponent(mod)}`
+                      isActive
+                        ? "/eventos"
+                        : `/eventos?modality=${encodeURIComponent(mod)}`
                     }
                     className={`inline-flex min-h-9 items-center rounded-full border px-3.5 py-1 text-xs font-medium transition-colors duration-150 ease-out ${
                       isActive

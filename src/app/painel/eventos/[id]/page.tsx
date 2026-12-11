@@ -114,6 +114,7 @@ export default async function PainelEventoDetailPage({
             title: event.title,
             slug: event.slug,
             description: event.description,
+            modality: event.modality,
             eventDate: event.eventDate.toISOString(),
             locationCity: event.locationCity,
             locationState: event.locationState,

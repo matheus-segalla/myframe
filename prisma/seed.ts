@@ -176,6 +176,7 @@ async function seedDemoCatalog() {
       title: "Meia Maratona de São Paulo — Demo",
       description:
         "Evento de demonstração com prévias locais em alta definição, filtros por subálbum e faixa de horário.",
+      modality: "Maratona",
       eventDate: new Date("2026-12-06T00:00:00.000Z"),
       locationCity: "São Paulo",
       locationState: "SP",
@@ -191,6 +192,7 @@ async function seedDemoCatalog() {
       title: "Copa Arena MTB Serra — Demo",
       description:
         "Cobertura demonstrativa de Mountain Bike com fotos em trilha, subida e sprint final.",
+      modality: "MTB",
       eventDate: new Date("2026-12-07T00:00:00.000Z"),
       locationCity: "Campos do Jordão",
       locationState: "SP",
@@ -212,6 +214,7 @@ async function seedDemoCatalog() {
       update: {
         title: evDef.title,
         description: evDef.description,
+        modality: evDef.modality,
         eventDate: evDef.eventDate,
         locationCity: evDef.locationCity,
         locationState: evDef.locationState,
@@ -227,6 +230,7 @@ async function seedDemoCatalog() {
         title: evDef.title,
         slug: evDef.slug,
         description: evDef.description,
+        modality: evDef.modality,
         eventDate: evDef.eventDate,
         locationCity: evDef.locationCity,
         locationState: evDef.locationState,
