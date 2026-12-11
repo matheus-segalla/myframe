@@ -33,9 +33,13 @@ interface FilteredEventItem {
 }
 
 interface HeroFaceSearchTriggerProps {
+  variant?: "hero" | "banner";
   availableModalities: string[];
   availableCities: Array<{ city: string; state: string }>;
   datesByCity?: Record<string, string[]>;
+  initialModality?: string;
+  initialCity?: string;
+  initialDate?: string;
 }
 
 function formatEventDate(value: string): string {
@@ -54,16 +58,20 @@ function formatBrDateFromIso(isoDate: string): string {
 }
 
 export function HeroFaceSearchTrigger({
+  variant = "hero",
   availableModalities,
   availableCities,
   datesByCity = {},
+  initialModality = "",
+  initialCity = "",
+  initialDate = "",
 }: HeroFaceSearchTriggerProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  const [modality, setModality] = useState("");
-  const [city, setCity] = useState("");
-  const [date, setDate] = useState("");
+  const [modality, setModality] = useState(initialModality);
+  const [city, setCity] = useState(initialCity);
+  const [date, setDate] = useState(initialDate);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -132,17 +140,45 @@ export function HeroFaceSearchTrigger({
 
   return (
     <>
-      <div className="w-full max-w-xl">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5844ED]/30 bg-[#5844ED]/8 px-5 text-sm font-semibold text-[#5844ED] transition-colors duration-150 ease-out hover:border-[#5844ED]/50 hover:bg-[#5844ED]/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5844ED] focus-visible:ring-offset-2 focus-visible:ring-offset-card dark:text-[#a78bfa]"
-        >
-          <ScanFace className="h-4 w-4 shrink-0" />
-          <span>Encontrar fotos com sua selfie</span>
-          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-        </button>
-      </div>
+      {variant === "banner" ? (
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex items-center gap-3.5">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#5844ED]/10 text-[#5844ED] dark:text-[#a78bfa]">
+              <ScanFace className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-foreground sm:text-base">
+                Procure pelo seu rosto, em segundos.
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Selecione modalidade, cidade e data para encontrar suas fotos com uma selfie.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="inline-flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#5844ED] px-5 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5844ED] focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:w-auto"
+          >
+            <ScanFace className="h-4 w-4 shrink-0" />
+            <span>Buscar com selfie</span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
+          </button>
+        </div>
+      ) : (
+        <div className="w-full max-w-xl">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5844ED]/30 bg-[#5844ED]/8 px-5 text-sm font-semibold text-[#5844ED] transition-colors duration-150 ease-out hover:border-[#5844ED]/50 hover:bg-[#5844ED]/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5844ED] focus-visible:ring-offset-2 focus-visible:ring-offset-card dark:text-[#a78bfa]"
+          >
+            <ScanFace className="h-4 w-4 shrink-0" />
+            <span>Encontrar fotos com sua selfie</span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+          </button>
+        </div>
+      )}
 
       <Modal
         open={open}

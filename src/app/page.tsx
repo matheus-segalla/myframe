@@ -16,7 +16,7 @@ import {
   Zap,
   ZoomIn,
 } from "lucide-react";
-import { EventCard } from "@/components/event-card";
+import { EventPosterCard } from "@/components/event-card";
 import { HeroFaceSearchTrigger } from "@/components/hero-face-search-trigger";
 import {
   HeroSearchBar,
@@ -341,15 +341,9 @@ export default async function HomePage({
             }
           />
         ) : (
-          <div
-            className={`grid gap-5 sm:grid-cols-2 ${
-              featuredEvents.length >= 4
-                ? "lg:grid-cols-3 xl:grid-cols-4"
-                : "lg:grid-cols-3"
-            }`}
-          >
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {featuredEvents.map((ev) => (
-              <EventCard key={ev.id} event={ev} />
+              <EventPosterCard key={ev.id} event={ev} />
             ))}
           </div>
         )}
