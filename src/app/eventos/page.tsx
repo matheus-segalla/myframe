@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Search, SlidersHorizontal } from "lucide-react";
+import { Calendar, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { EventCard } from "@/components/event-card";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
@@ -19,12 +19,23 @@ const MODALIDADES = [
   "Futebol",
 ];
 
+function getNextWeekendIsoDate(): string {
+  const now = new Date();
+  const day = now.getDay();
+  const daysUntilSaturday = day === 6 || day === 0 ? 0 : 6 - day;
+  const target = new Date(now);
+  target.setDate(now.getDate() + daysUntilSaturday);
+  return target.toISOString().slice(0, 10);
+}
+
 export default async function EventosDiscoveryPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; city?: string; date?: string }>;
 }) {
   const { q, city, date } = await searchParams;
+  const weekendIso = getNextWeekendIsoDate();
+  const isWeekendActive = date === weekendIso;
   const events = await listPublishedPublicEvents({
     query: q,
     city,
@@ -103,9 +114,20 @@ export default async function EventosDiscoveryPage({
               </div>
             </form>
 
-            {/* Chips de Modalidade */}
+            {/* Chips de Modalidade e Período */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-xs text-muted-foreground">Modalidades:</span>
+              <span className="text-xs text-muted-foreground">Explorar:</span>
+              <Link
+                href={isWeekendActive ? "/eventos" : `/eventos?date=${weekendIso}`}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-medium transition-colors duration-150 ease-out ${
+                  isWeekendActive
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-primary/30 bg-primary/8 text-primary hover:border-primary/50 hover:bg-primary/14"
+                }`}
+              >
+                <Calendar className="h-3.5 w-3.5" />
+                Este fim de semana
+              </Link>
               {MODALIDADES.map((mod) => {
                 const isActive = q?.toLowerCase() === mod.toLowerCase();
                 return (

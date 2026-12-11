@@ -1,13 +1,13 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Calendar,
   Camera,
+  Check,
   CheckCircle2,
   Images,
   ScanFace,
   ShieldCheck,
-  Sparkles,
+  Timer,
   Zap,
 } from "lucide-react";
 import { EventCard } from "@/components/event-card";
@@ -22,8 +22,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { listPublishedPublicEvents } from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
-
-const QUICK_CATEGORIES = ["Corrida", "Ciclismo", "MTB", "Triathlon"];
 
 const HERO_DIFFERENTIALS = [
   {
@@ -40,15 +38,15 @@ const HERO_DIFFERENTIALS = [
   },
 ];
 
-const EDITORIAL_SHOWCASE = [
+const EDITORIAL_FALLBACK_EVENTS = [
   {
     id: "editorial-1",
-    title: "Maratona Internacional de São Paulo",
+    title: "Meia Maratona de São Paulo",
     location: "São Paulo, SP",
     dateLabel: "14 dez 2026",
-    photoCount: 4280,
+    photoCount: 8420,
     coverUrl: "/hero/running-marathon.jpg",
-    href: "/eventos?q=Corrida",
+    href: "/eventos?q=Maratona",
   },
   {
     id: "editorial-2",
@@ -94,15 +92,6 @@ const HOW_IT_WORKS = [
   },
 ];
 
-function getNextWeekendIsoDate(): string {
-  const now = new Date();
-  const day = now.getDay(); // 0 = Sun, 6 = Sat
-  const daysUntilSaturday = day === 6 ? 0 : day === 0 ? 0 : 6 - day;
-  const target = new Date(now);
-  target.setDate(now.getDate() + daysUntilSaturday);
-  return target.toISOString().slice(0, 10);
-}
-
 function formatShortDate(date: Date | string): string {
   return new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
@@ -119,9 +108,7 @@ export default async function HomePage({
 }) {
   const { q } = await searchParams;
   const events = await listPublishedPublicEvents(q);
-  const weekendIso = getNextWeekendIsoDate();
 
-  // Autocomplete items: usa eventos reais publicados; caso ainda vazio, exibe sugestões editoriais
   const hasRealEvents = events.length > 0;
   const autocompleteItems: HeroAutocompleteItem[] = hasRealEvents
     ? events.slice(0, 6).map((ev, idx) => ({
@@ -132,10 +119,11 @@ export default async function HomePage({
         locationLabel: `${ev.locationCity}, ${ev.locationState}`,
         coverUrl:
           ev.coverUrl ??
-          EDITORIAL_SHOWCASE[idx % EDITORIAL_SHOWCASE.length].coverUrl,
+          EDITORIAL_FALLBACK_EVENTS[idx % EDITORIAL_FALLBACK_EVENTS.length]
+            .coverUrl,
         photoCount: ev.photoCount,
       }))
-    : EDITORIAL_SHOWCASE.map((item) => ({
+    : EDITORIAL_FALLBACK_EVENTS.map((item) => ({
         id: item.id,
         href: item.href,
         title: item.title,
@@ -145,32 +133,6 @@ export default async function HomePage({
         photoCount: item.photoCount,
       }));
 
-  // Vitrine visual da coluna direita: prioriza capas reais e completa com fotos esportivas editoriais
-  const realCovers = events.filter((ev) => Boolean(ev.coverUrl));
-  const showcaseSlots = [0, 1, 2].map((idx) => {
-    const realEv = realCovers[idx];
-    if (realEv && realEv.coverUrl) {
-      return {
-        id: realEv.id,
-        href: `/eventos/${realEv.slug}`,
-        title: realEv.title,
-        location: `${realEv.locationCity}/${realEv.locationState}`,
-        photoCount: realEv.photoCount,
-        coverUrl: realEv.coverUrl,
-      };
-    }
-    const fallback = EDITORIAL_SHOWCASE[idx];
-    return {
-      id: fallback.id,
-      href: fallback.href,
-      title: fallback.title,
-      location: fallback.location,
-      photoCount: fallback.photoCount,
-      coverUrl: fallback.coverUrl,
-    };
-  });
-
-  const [primaryVisual, secondaryVisualA, secondaryVisualB] = showcaseSlots;
   const featuredEvents = events.slice(0, 8);
 
   return (
@@ -179,58 +141,30 @@ export default async function HomePage({
 
       {/* Hero Section compacta para revelar Eventos em Destaque na base da viewport */}
       <section className="relative overflow-x-clip border-b border-border bg-card">
-        <div className="mx-auto max-w-[1360px] px-4 py-7 sm:px-6 sm:py-10 lg:py-12">
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-            {/* Coluna Esquerda: Proposta, Busca Elevada com Autocomplete, Chips e Diferenciais */}
-            <div className="space-y-5 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/70 px-3 py-1 text-xs font-medium text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#5844ED]" />
-                Marketplace brasileiro de fotografia de eventos
-              </div>
-
-              <div className="space-y-3">
-                <h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-foreground sm:text-[46px] lg:text-[50px]">
+        <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
+            {/* Coluna Esquerda: Título, Subtítulo, Busca simples por nome do evento e Diferenciais */}
+            <div className="space-y-6 lg:col-span-6">
+              <div className="space-y-3.5">
+                <h1 className="text-[34px] font-bold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-[48px] lg:text-[52px]">
                   Cada momento merece ser encontrado.
                 </h1>
 
                 <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  Explore galerias oficiais de corridas, ciclismo e eventos regionais
-                  sem cadastro obrigatório. Encontre suas fotos em segundos e baixe o
-                  original em alta resolução na hora via Pix.
+                  Explore galerias oficiais de corridas, ciclismo e eventos
+                  regionais sem cadastro obrigatório. Encontre suas fotos em
+                  segundos e baixe o original em alta resolução na hora via Pix.
                 </p>
               </div>
 
-              {/* Barra de busca elevada com dois campos + dropdown de autocomplete */}
+              {/* Barra de busca elevada — busca apenas pelo nome do evento */}
               <HeroSearchBar
                 defaultQuery={q ?? ""}
                 recentEvents={autocompleteItems}
                 isFallbackSuggestions={!hasRealEvents}
               />
 
-              {/* Chips rápidos: tempo + categorias */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-muted-foreground">
-                  Explorar:
-                </span>
-                <Link
-                  href={`/eventos?date=${weekendIso}`}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[#5844ED]/25 bg-[#5844ED]/8 px-3 py-1 text-xs font-medium text-[#5844ED] transition-colors duration-150 ease-out hover:border-[#5844ED]/50 hover:bg-[#5844ED]/14 dark:text-[#a78bfa]"
-                >
-                  <Calendar className="h-3 w-3" />
-                  Este fim de semana
-                </Link>
-                {QUICK_CATEGORIES.map((category) => (
-                  <Link
-                    key={category}
-                    href={`/eventos?q=${encodeURIComponent(category)}`}
-                    className="inline-flex min-h-8 items-center rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:border-[#5844ED]/40 hover:text-foreground"
-                  >
-                    {category}
-                  </Link>
-                ))}
-              </div>
-
-              {/* Barra horizontal discreta com os 3 diferenciais (sem contadores zerados) */}
+              {/* Barra horizontal discreta com os 3 diferenciais */}
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
                 {HERO_DIFFERENTIALS.map((item) => {
                   const Icon = item.icon;
@@ -247,86 +181,125 @@ export default async function HomePage({
               </div>
             </div>
 
-            {/* Coluna Direita: Vitrine Fotográfica com Glow Radial #5844ED/10 + Card Glassmorphism */}
-            <div className="relative lg:col-span-5">
-              {/* Glow radial sutil #5844ED/10 */}
+            {/* Coluna Direita: Vitrine Fotográfica Estática (Composição Editorial + Cards Flutuantes) */}
+            <div
+              aria-label="Prévia visual da plataforma MyFrame"
+              className="relative lg:col-span-6"
+            >
+              {/* Glow radial sutil em #5844ED/10 ao fundo */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-6 -z-0 rounded-full bg-[radial-gradient(circle_at_center,rgba(88,68,237,0.12)_0%,rgba(88,68,237,0.04)_45%,transparent_72%)] blur-2xl"
+                className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle_at_center,rgba(88,68,237,0.12)_0%,rgba(88,68,237,0.04)_45%,transparent_72%)] blur-2xl"
               />
 
-              <div className="relative z-10 pb-5 sm:pb-6">
-                <div className="grid grid-cols-12 gap-3">
-                  {/* Foto principal em destaque */}
-                  <Link
-                    href={primaryVisual.href}
-                    className="group relative col-span-12 aspect-[16/10] overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-sm"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={primaryVisual.coverUrl}
-                      alt={primaryVisual.title}
-                      className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                    />
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#09090b]/85 via-[#09090b]/35 to-transparent" />
-                    <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 text-white">
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-zinc-300">
-                          {primaryVisual.location}
-                        </p>
-                        <p className="truncate text-sm font-semibold leading-tight tracking-tight sm:text-base">
-                          {primaryVisual.title}
-                        </p>
-                      </div>
-                      <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium backdrop-blur-xs tabular-nums">
-                        {primaryVisual.photoCount.toLocaleString("pt-BR")} fotos
-                      </span>
-                    </div>
-                  </Link>
-
-                  {/* Duas fotos esportivas secundárias */}
-                  {[secondaryVisualA, secondaryVisualB].map((item) => (
-                    <Link
-                      key={item.id}
-                      href={item.href}
-                      className="group relative col-span-6 aspect-[16/10] overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-sm"
-                    >
+              <div className="relative mx-auto max-w-[560px] pb-7 pt-5 sm:px-4 sm:pb-8 sm:pt-6">
+                {/* Grade assimétrica estática com 3 fotos esportivas */}
+                <div className="grid grid-cols-12 items-start gap-3">
+                  {/* Foto principal à esquerda (retrato esportivo) */}
+                  <div className="relative z-10 col-span-7 mt-6 overflow-hidden rounded-2xl border-[3px] border-card bg-muted shadow-lg shadow-zinc-900/10 ring-1 ring-border/70 dark:shadow-black/40 sm:mt-8">
+                    <div className="aspect-[4/5] w-full">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={item.coverUrl}
-                        alt={item.title}
-                        className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                        src="/hero/running-marathon.jpg"
+                        alt="Atleta cruzando a linha de chegada na Meia Maratona"
+                        className="h-full w-full object-cover"
                       />
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#09090b]/80 to-transparent" />
-                      <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                        <p className="truncate text-xs font-medium">
-                          {item.title}
-                        </p>
+                    </div>
+                  </div>
+
+                  {/* Coluna direita com 2 fotos secundárias empilhadas */}
+                  <div className="col-span-5 flex flex-col gap-3">
+                    <div className="relative overflow-hidden rounded-2xl border-[3px] border-card bg-muted shadow-lg shadow-zinc-900/10 ring-1 ring-border/70 dark:shadow-black/40">
+                      <div className="aspect-square w-full">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/hero/cycling-peloton.jpg"
+                          alt="Ciclistas em prova de montanha"
+                          className="h-full w-full object-cover"
+                        />
                       </div>
-                    </Link>
-                  ))}
+                    </div>
+
+                    <div className="relative overflow-hidden rounded-2xl border-[3px] border-card bg-muted shadow-lg shadow-zinc-900/10 ring-1 ring-border/70 dark:shadow-black/40">
+                      <div className="aspect-square w-full">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/hero/triathlon-finish.jpg"
+                          alt="Triatleta celebrando na chegada"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Card Flutuante Glassmorphism: Preview de foto encontrada */}
-                <div className="absolute -bottom-1 left-3 right-3 sm:left-4 sm:right-auto sm:max-w-[300px]">
-                  <div className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/85 p-2.5 shadow-xl shadow-zinc-900/15 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/85 dark:shadow-black/50">
+                {/* Card Flutuante 1 — Topo esquerdo: Evento + fotos publicadas */}
+                <div className="pointer-events-none absolute left-0 top-1 z-20 w-[205px] rounded-2xl border border-white/80 bg-white/95 p-3 shadow-xl shadow-zinc-900/12 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/92 dark:shadow-black/50 sm:left-0 sm:top-2 sm:w-[228px] sm:p-3.5">
+                  <div className="flex items-start gap-2">
+                    <Timer className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-foreground sm:text-[13px]">
+                        Meia Maratona de SP
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        21K • São Paulo
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-2.5 inline-flex w-full items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 tabular-nums dark:bg-emerald-950/70 dark:text-emerald-300">
+                    <Check className="h-3 w-3 shrink-0" />
+                    <span>8.420 fotos publicadas</span>
+                  </div>
+                </div>
+
+                {/* Card Flutuante 2 — Meio esquerdo: Atleta #4082 */}
+                <div className="pointer-events-none absolute bottom-16 left-0 z-20 flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/95 py-2 pl-2 pr-3.5 shadow-xl shadow-zinc-900/12 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/92 dark:shadow-black/50 sm:bottom-20 sm:left-0">
+                  <div className="relative h-9 w-9 shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={primaryVisual.coverUrl}
-                      alt="Prévia de foto encontrada #4082"
-                      className="h-12 w-12 shrink-0 rounded-xl border border-border/60 object-cover"
+                      src="/hero/running-marathon.jpg"
+                      alt="Miniatura do atleta #4082"
+                      className="h-9 w-9 rounded-full border border-border object-cover"
                     />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#5844ED]/12 px-2 py-0.5 text-[11px] font-semibold text-[#5844ED] dark:bg-[#6D5BF5]/20 dark:text-[#a78bfa]">
-                          <Sparkles className="h-2.5 w-2.5" />
-                          <span className="font-mono">#4082</span>
-                          <span>• Original 4K</span>
-                        </span>
-                      </div>
-                      <p className="mt-1 flex items-center gap-1 text-xs font-medium text-foreground">
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                        <span className="truncate">Liberado via Pix em segundos</span>
+                    <span className="absolute -bottom-0.5 -right-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#5844ED] text-white ring-2 ring-white dark:ring-zinc-900">
+                      <Camera className="h-2.5 w-2.5" />
+                    </span>
+                  </div>
+                  <div className="leading-tight">
+                    <p className="text-xs font-bold text-foreground">
+                      Atleta <span className="font-mono">#4082</span>
+                    </p>
+                    <p className="text-[11px] text-muted-foreground tabular-nums">
+                      Ver 14 fotos
+                    </p>
+                  </div>
+                </div>
+
+                {/* Card Flutuante 3 — Meio direito: Fotógrafo Oficial */}
+                <div className="pointer-events-none absolute bottom-[34%] right-0 z-20 flex items-start gap-2 rounded-2xl border border-white/80 bg-white/95 px-3 py-2.5 shadow-xl shadow-zinc-900/12 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/92 dark:shadow-black/50">
+                  <Camera className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  <div className="leading-tight">
+                    <p className="text-xs font-bold text-foreground">
+                      Marcos Silva
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Fotógrafo Oficial
+                    </p>
+                  </div>
+                </div>
+
+                {/* Card Flutuante 4 — Base central: Original 4K via Pix (sem preço) */}
+                <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2 rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-xl shadow-zinc-900/14 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/92 dark:shadow-black/50">
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500 dark:bg-amber-950/60 dark:text-amber-400">
+                      <Zap className="h-4 w-4 fill-current" />
+                    </span>
+                    <div className="leading-tight">
+                      <p className="whitespace-nowrap text-xs font-bold text-foreground sm:text-[13px]">
+                        Original 4K
+                      </p>
+                      <p className="whitespace-nowrap text-[11px] text-muted-foreground">
+                        Baixe na hora via Pix
                       </p>
                     </div>
                   </div>
@@ -345,8 +318,8 @@ export default async function HomePage({
               {q ? `Resultados para "${q}"` : "Eventos em destaque"}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Galerias recentes com capa, data, cidade e entrega imediata em alta
-              resolução.
+              Galerias recentes com capa, data, cidade e entrega imediata em
+              alta resolução.
             </p>
           </div>
           <Link
@@ -441,9 +414,9 @@ export default async function HomePage({
                 Publique milhares de fotos sem travar o navegador.
               </h2>
               <p className="max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Upload em lote com retomada automática, marca d&apos;água queimada
-                nos pixels, checkout mobile ultra-rápido e repasse direto via Pix
-                Split.
+                Upload em lote com retomada automática, marca d&apos;água
+                queimada nos pixels, checkout mobile ultra-rápido e repasse
+                direto via Pix Split.
               </p>
 
               <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-xs text-zinc-300">
