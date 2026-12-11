@@ -1,16 +1,20 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Calendar,
   Camera,
   CheckCircle2,
   Images,
-  MapPin,
   ScanFace,
-  Search,
   ShieldCheck,
+  Sparkles,
   Zap,
 } from "lucide-react";
-import { EventCard, FeaturedEventCard } from "@/components/event-card";
+import { EventCard } from "@/components/event-card";
+import {
+  HeroSearchBar,
+  type HeroAutocompleteItem,
+} from "@/components/hero-search-bar";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +23,52 @@ import { listPublishedPublicEvents } from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
 
-const QUICK_MODALIDADES = ["Corrida", "Maratona", "Ciclismo", "MTB", "Triathlon"];
+const QUICK_CATEGORIES = ["Corrida", "Ciclismo", "MTB", "Triathlon"];
+
+const HERO_DIFFERENTIALS = [
+  {
+    icon: Zap,
+    label: "Pix instantâneo com liberação automática",
+  },
+  {
+    icon: Camera,
+    label: "Originais em alta sem marca d'água",
+  },
+  {
+    icon: ShieldCheck,
+    label: "Conformidade LGPD",
+  },
+];
+
+const EDITORIAL_SHOWCASE = [
+  {
+    id: "editorial-1",
+    title: "Maratona Internacional de São Paulo",
+    location: "São Paulo, SP",
+    dateLabel: "14 dez 2026",
+    photoCount: 4280,
+    coverUrl: "/hero/running-marathon.jpg",
+    href: "/eventos?q=Corrida",
+  },
+  {
+    id: "editorial-2",
+    title: "Desafio Serra do Rio — Ciclismo",
+    location: "Petrópolis, RJ",
+    dateLabel: "13 dez 2026",
+    photoCount: 1890,
+    coverUrl: "/hero/cycling-peloton.jpg",
+    href: "/eventos?q=Ciclismo",
+  },
+  {
+    id: "editorial-3",
+    title: "Triathlon Costa Verde Sprint",
+    location: "Florianópolis, SC",
+    dateLabel: "12 dez 2026",
+    photoCount: 2450,
+    coverUrl: "/hero/triathlon-finish.jpg",
+    href: "/eventos?q=Triathlon",
+  },
+];
 
 const HOW_IT_WORKS = [
   {
@@ -45,6 +94,24 @@ const HOW_IT_WORKS = [
   },
 ];
 
+function getNextWeekendIsoDate(): string {
+  const now = new Date();
+  const day = now.getDay(); // 0 = Sun, 6 = Sat
+  const daysUntilSaturday = day === 6 ? 0 : day === 0 ? 0 : 6 - day;
+  const target = new Date(now);
+  target.setDate(now.getDate() + daysUntilSaturday);
+  return target.toISOString().slice(0, 10);
+}
+
+function formatShortDate(date: Date | string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(typeof date === "string" ? new Date(date) : date);
+}
+
 export default async function HomePage({
   searchParams,
 }: {
@@ -52,223 +119,234 @@ export default async function HomePage({
 }) {
   const { q } = await searchParams;
   const events = await listPublishedPublicEvents(q);
+  const weekendIso = getNextWeekendIsoDate();
 
-  const coverEvents = events.filter((ev) => Boolean(ev.coverUrl)).slice(0, 3);
-  const totalPhotos = events.reduce((acc, ev) => acc + ev.photoCount, 0);
-  const distinctPhotographers = new Set(events.map((ev) => ev.photographerName)).size;
-  const quickCities = Array.from(new Set(events.map((ev) => ev.locationCity)))
-    .filter(Boolean)
-    .slice(0, 3);
+  // Autocomplete items: usa eventos reais publicados; caso ainda vazio, exibe sugestões editoriais
+  const hasRealEvents = events.length > 0;
+  const autocompleteItems: HeroAutocompleteItem[] = hasRealEvents
+    ? events.slice(0, 6).map((ev, idx) => ({
+        id: ev.id,
+        href: `/eventos/${ev.slug}`,
+        title: ev.title,
+        dateLabel: formatShortDate(ev.eventDate),
+        locationLabel: `${ev.locationCity}, ${ev.locationState}`,
+        coverUrl:
+          ev.coverUrl ??
+          EDITORIAL_SHOWCASE[idx % EDITORIAL_SHOWCASE.length].coverUrl,
+        photoCount: ev.photoCount,
+      }))
+    : EDITORIAL_SHOWCASE.map((item) => ({
+        id: item.id,
+        href: item.href,
+        title: item.title,
+        dateLabel: item.dateLabel,
+        locationLabel: item.location,
+        coverUrl: item.coverUrl,
+        photoCount: item.photoCount,
+      }));
 
-  const showFeaturedLayout = !q && events.length > 0;
-  const featuredEvent = showFeaturedLayout ? events[0] : null;
-  const gridEvents = showFeaturedLayout ? events.slice(1) : events;
+  // Vitrine visual da coluna direita: prioriza capas reais e completa com fotos esportivas editoriais
+  const realCovers = events.filter((ev) => Boolean(ev.coverUrl));
+  const showcaseSlots = [0, 1, 2].map((idx) => {
+    const realEv = realCovers[idx];
+    if (realEv && realEv.coverUrl) {
+      return {
+        id: realEv.id,
+        href: `/eventos/${realEv.slug}`,
+        title: realEv.title,
+        location: `${realEv.locationCity}/${realEv.locationState}`,
+        photoCount: realEv.photoCount,
+        coverUrl: realEv.coverUrl,
+      };
+    }
+    const fallback = EDITORIAL_SHOWCASE[idx];
+    return {
+      id: fallback.id,
+      href: fallback.href,
+      title: fallback.title,
+      location: fallback.location,
+      photoCount: fallback.photoCount,
+      coverUrl: fallback.coverUrl,
+    };
+  });
+
+  const [primaryVisual, secondaryVisualA, secondaryVisualB] = showcaseSlots;
+  const featuredEvents = events.slice(0, 8);
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <PublicHeader activeRoute="home" />
 
-      {/* Hero Editorial em 2 Colunas com Fotografia Real */}
-      <section className="border-b border-border bg-card">
-        <div className="mx-auto max-w-[1360px] px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Coluna Editorial + Busca */}
-            <div className="space-y-6 lg:col-span-7">
+      {/* Hero Section compacta para revelar Eventos em Destaque na base da viewport */}
+      <section className="relative overflow-x-clip border-b border-border bg-card">
+        <div className="mx-auto max-w-[1360px] px-4 py-7 sm:px-6 sm:py-10 lg:py-12">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Coluna Esquerda: Proposta, Busca Elevada com Autocomplete, Chips e Diferenciais */}
+            <div className="space-y-5 lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/70 px-3 py-1 text-xs font-medium text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#5844ED]" />
                 Marketplace brasileiro de fotografia de eventos
               </div>
 
-              <h1 className="text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-foreground sm:text-[52px]">
-                Cada momento merece ser encontrado.
-              </h1>
+              <div className="space-y-3">
+                <h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-foreground sm:text-[46px] lg:text-[50px]">
+                  Cada momento merece ser encontrado.
+                </h1>
 
-              <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Explore galerias oficiais de corridas, ciclismo e eventos regionais
-                sem cadastro obrigatório. Encontre suas fotos em segundos e baixe o
-                original em alta resolução na hora via Pix.
-              </p>
-
-              {/* Barra de busca unificada */}
-              <form
-                action="/eventos"
-                method="GET"
-                className="flex flex-col gap-2 rounded-xl border border-input bg-background p-1.5 transition-colors duration-150 ease-out focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/20 sm:flex-row sm:items-center"
-              >
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <input
-                    name="q"
-                    defaultValue={q ?? ""}
-                    placeholder="Buscar por evento, cidade ou modalidade..."
-                    className="h-11 w-full rounded-lg bg-transparent pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
-                  Encontrar fotos
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </form>
-
-              {/* Chips rápidos */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-muted-foreground">Explorar:</span>
-                {quickCities.map((city) => (
-                  <Link
-                    key={`city-${city}`}
-                    href={`/eventos?city=${encodeURIComponent(city)}`}
-                    className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border bg-secondary/70 px-3 py-1 text-xs font-medium text-foreground transition-colors duration-150 ease-out hover:border-primary/40 hover:bg-secondary"
-                  >
-                    <MapPin className="h-3 w-3 text-primary" />
-                    {city}
-                  </Link>
-                ))}
-                {QUICK_MODALIDADES.slice(0, Math.max(3, 5 - quickCities.length)).map(
-                  (mod) => (
-                    <Link
-                      key={mod}
-                      href={`/eventos?q=${encodeURIComponent(mod)}`}
-                      className="inline-flex min-h-8 items-center rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:border-primary/40 hover:text-foreground"
-                    >
-                      {mod}
-                    </Link>
-                  ),
-                )}
+                <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Explore galerias oficiais de corridas, ciclismo e eventos regionais
+                  sem cadastro obrigatório. Encontre suas fotos em segundos e baixe o
+                  original em alta resolução na hora via Pix.
+                </p>
               </div>
 
-              {/* Métricas / Prova social sutil */}
-              <div className="grid grid-cols-3 gap-4 border-t border-border pt-5 sm:max-w-lg">
-                <div>
-                  <p className="text-lg font-semibold text-foreground tabular-nums sm:text-xl">
-                    {events.length}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {events.length === 1 ? "Evento ativo" : "Eventos ativos"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-lg font-semibold text-foreground tabular-nums sm:text-xl">
-                    {totalPhotos.toLocaleString("pt-BR")}
-                  </p>
-                  <p className="text-xs text-muted-foreground">Fotos em alta</p>
-                </div>
-                <div>
-                  <p className="text-lg font-semibold text-foreground tabular-nums sm:text-xl">
-                    {distinctPhotographers}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {distinctPhotographers === 1 ? "Fotógrafo" : "Fotógrafos"}
-                  </p>
-                </div>
+              {/* Barra de busca elevada com dois campos + dropdown de autocomplete */}
+              <HeroSearchBar
+                defaultQuery={q ?? ""}
+                recentEvents={autocompleteItems}
+                isFallbackSuggestions={!hasRealEvents}
+              />
+
+              {/* Chips rápidos: tempo + categorias */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Explorar:
+                </span>
+                <Link
+                  href={`/eventos?date=${weekendIso}`}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[#5844ED]/25 bg-[#5844ED]/8 px-3 py-1 text-xs font-medium text-[#5844ED] transition-colors duration-150 ease-out hover:border-[#5844ED]/50 hover:bg-[#5844ED]/14 dark:text-[#a78bfa]"
+                >
+                  <Calendar className="h-3 w-3" />
+                  Este fim de semana
+                </Link>
+                {QUICK_CATEGORIES.map((category) => (
+                  <Link
+                    key={category}
+                    href={`/eventos?q=${encodeURIComponent(category)}`}
+                    className="inline-flex min-h-8 items-center rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:border-[#5844ED]/40 hover:text-foreground"
+                  >
+                    {category}
+                  </Link>
+                ))}
+              </div>
+
+              {/* Barra horizontal discreta com os 3 diferenciais (sem contadores zerados) */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
+                {HERO_DIFFERENTIALS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <span
+                      key={item.label}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-[#5844ED] dark:text-[#8B5CF6]" />
+                      <span>{item.label}</span>
+                    </span>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Coluna Direita — Mosaico Fotográfico Editorial */}
-            <div className="lg:col-span-5">
-              {coverEvents.length > 0 ? (
+            {/* Coluna Direita: Vitrine Fotográfica com Glow Radial #5844ED/10 + Card Glassmorphism */}
+            <div className="relative lg:col-span-5">
+              {/* Glow radial sutil #5844ED/10 */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 -z-0 rounded-full bg-[radial-gradient(circle_at_center,rgba(88,68,237,0.12)_0%,rgba(88,68,237,0.04)_45%,transparent_72%)] blur-2xl"
+              />
+
+              <div className="relative z-10 pb-5 sm:pb-6">
                 <div className="grid grid-cols-12 gap-3">
-                  {/* Foto principal do mosaico */}
+                  {/* Foto principal em destaque */}
                   <Link
-                    href={`/eventos/${coverEvents[0].slug}`}
-                    className={`group relative overflow-hidden rounded-2xl border border-border bg-muted ${
-                      coverEvents.length === 1
-                        ? "col-span-12 aspect-[4/3]"
-                        : "col-span-12 aspect-[16/10] sm:col-span-12"
-                    }`}
+                    href={primaryVisual.href}
+                    className="group relative col-span-12 aspect-[16/10] overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-sm"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={coverEvents[0].coverUrl!}
-                      alt={coverEvents[0].title}
+                      src={primaryVisual.coverUrl}
+                      alt={primaryVisual.title}
                       className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#09090b]/85 via-[#09090b]/35 to-transparent" />
-                    <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2 text-white">
+                    <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 text-white">
                       <div className="min-w-0">
                         <p className="text-[11px] font-medium text-zinc-300">
-                          {coverEvents[0].locationCity}/{coverEvents[0].locationState}
+                          {primaryVisual.location}
                         </p>
-                        <p className="truncate text-base font-semibold leading-tight tracking-tight">
-                          {coverEvents[0].title}
+                        <p className="truncate text-sm font-semibold leading-tight tracking-tight sm:text-base">
+                          {primaryVisual.title}
                         </p>
                       </div>
                       <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium backdrop-blur-xs tabular-nums">
-                        {coverEvents[0].photoCount} fotos
+                        {primaryVisual.photoCount.toLocaleString("pt-BR")} fotos
                       </span>
                     </div>
                   </Link>
 
-                  {/* Fotos secundárias do mosaico */}
-                  {coverEvents.slice(1, 3).map((ev) => (
+                  {/* Duas fotos esportivas secundárias */}
+                  {[secondaryVisualA, secondaryVisualB].map((item) => (
                     <Link
-                      key={ev.id}
-                      href={`/eventos/${ev.slug}`}
-                      className={`group relative overflow-hidden rounded-xl border border-border bg-muted ${
-                        coverEvents.length === 2
-                          ? "col-span-12 aspect-[21/9]"
-                          : "col-span-6 aspect-[4/3]"
-                      }`}
+                      key={item.id}
+                      href={item.href}
+                      className="group relative col-span-6 aspect-[16/10] overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-sm"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={ev.coverUrl!}
-                        alt={ev.title}
+                        src={item.coverUrl}
+                        alt={item.title}
                         className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
                       />
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#09090b]/80 to-transparent" />
                       <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                        <p className="truncate text-xs font-medium">{ev.title}</p>
+                        <p className="truncate text-xs font-medium">
+                          {item.title}
+                        </p>
                       </div>
                     </Link>
                   ))}
                 </div>
-              ) : (
-                <div className="rounded-2xl border border-border bg-secondary/50 p-6 sm:p-8">
-                  <div className="space-y-4">
-                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Camera className="h-5 w-5" />
+
+                {/* Card Flutuante Glassmorphism: Preview de foto encontrada */}
+                <div className="absolute -bottom-1 left-3 right-3 sm:left-4 sm:right-auto sm:max-w-[300px]">
+                  <div className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/85 p-2.5 shadow-xl shadow-zinc-900/15 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/85 dark:shadow-black/50">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={primaryVisual.coverUrl}
+                      alt="Prévia de foto encontrada #4082"
+                      className="h-12 w-12 shrink-0 rounded-xl border border-border/60 object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#5844ED]/12 px-2 py-0.5 text-[11px] font-semibold text-[#5844ED] dark:bg-[#6D5BF5]/20 dark:text-[#a78bfa]">
+                          <Sparkles className="h-2.5 w-2.5" />
+                          <span className="font-mono">#4082</span>
+                          <span>• Original 4K</span>
+                        </span>
+                      </div>
+                      <p className="mt-1 flex items-center gap-1 text-xs font-medium text-foreground">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <span className="truncate">Liberado via Pix em segundos</span>
+                      </p>
                     </div>
-                    <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                      Vitrine pronta para o próximo evento
-                    </h2>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      Assim que os fotógrafos publicarem galerias, as capas dos
-                      eventos aparecem aqui em destaque.
-                    </p>
-                    <ul className="space-y-2.5 pt-2 text-xs text-muted-foreground">
-                      <li className="flex items-center gap-2">
-                        <Zap className="h-4 w-4 text-primary" />
-                        <span>Pix instantâneo com liberação automática</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <Camera className="h-4 w-4 text-primary" />
-                        <span>Originais em alta resolução sem marca d&apos;água</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4 text-primary" />
-                        <span>Conformidade LGPD e remoção prioritária</span>
-                      </li>
-                    </ul>
                   </div>
                 </div>
-              )}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Eventos em Destaque */}
-      <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      {/* Dobra Inferior: Eventos em destaque visível já na base da viewport */}
+      <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-2xl font-bold tracking-[-0.025em] text-foreground sm:text-3xl">
-              {q ? `Resultados para "${q}"` : "Galerias publicadas"}
+            <h2 className="text-xl font-bold tracking-[-0.025em] text-foreground sm:text-2xl">
+              {q ? `Resultados para "${q}"` : "Eventos em destaque"}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Eventos fotografados recentemente por profissionais credenciados.
+              Galerias recentes com capa, data, cidade e entrega imediata em alta
+              resolução.
             </p>
           </div>
           <Link
@@ -280,14 +358,14 @@ export default async function HomePage({
           </Link>
         </div>
 
-        {events.length === 0 ? (
+        {featuredEvents.length === 0 ? (
           <EmptyState
             icon={<Camera className="h-5 w-5" />}
             title="Nenhum evento público encontrado"
             description={
               q
                 ? `Não localizamos galerias para "${q}". Tente outro termo ou explore todos os eventos disponíveis.`
-                : "Nenhuma galeria pública publicada no momento. Volte em breve ou explore a descoberta."
+                : "Assim que os fotógrafos publicarem novas galerias, os eventos aparecerão aqui."
             }
             action={
               <Link
@@ -299,16 +377,16 @@ export default async function HomePage({
             }
           />
         ) : (
-          <div className="space-y-6">
-            {featuredEvent && <FeaturedEventCard event={featuredEvent} />}
-
-            {gridEvents.length > 0 && (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {gridEvents.map((ev) => (
-                  <EventCard key={ev.id} event={ev} />
-                ))}
-              </div>
-            )}
+          <div
+            className={`grid gap-5 sm:grid-cols-2 ${
+              featuredEvents.length >= 4
+                ? "lg:grid-cols-3 xl:grid-cols-4"
+                : "lg:grid-cols-3"
+            }`}
+          >
+            {featuredEvents.map((ev) => (
+              <EventCard key={ev.id} event={ev} />
+            ))}
           </div>
         )}
 

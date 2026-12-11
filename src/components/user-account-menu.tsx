@@ -22,16 +22,10 @@ export function UserAccountMenu({
 
   if (!session?.user) {
     return (
-      <div className="flex items-center gap-1.5 sm:gap-2">
-        <Link
-          href="/painel"
-          className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-secondary sm:h-9 sm:px-3"
-        >
-          Painel
-        </Link>
+      <div className="flex items-center">
         <Link
           href="/login"
-          className="inline-flex h-8 items-center rounded-lg bg-primary px-2.5 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 sm:h-9 sm:px-3.5"
+          className="inline-flex h-9 items-center rounded-lg bg-[#5844ED] px-4 text-xs font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
         >
           Entrar
         </Link>
