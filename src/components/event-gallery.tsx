@@ -201,6 +201,17 @@ export function EventGallery({ event }: EventGalleryProps) {
     return () => window.removeEventListener("resize", updateCols);
   }, []);
 
+  useEffect(() => {
+    if (event.allowFaceSearch === false) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("selfie") === "1") {
+      setFaceModalOpen(true);
+      url.searchParams.delete("selfie");
+      const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [event.allowFaceSearch]);
+
   const cartItems = useCartStore((s) => s.items);
   const togglePhoto = useCartStore((s) => s.togglePhoto);
   const replaceCartAndAdd = useCartStore((s) => s.replaceCartAndAdd);

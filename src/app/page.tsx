@@ -11,6 +11,7 @@ import {
   Zap,
 } from "lucide-react";
 import { EventCard } from "@/components/event-card";
+import { HeroFaceSearchTrigger } from "@/components/hero-face-search-trigger";
 import {
   HeroSearchBar,
   type HeroAutocompleteItem,
@@ -158,11 +159,14 @@ export default async function HomePage({
               </div>
 
               {/* Barra de busca elevada — busca apenas pelo nome do evento */}
-              <HeroSearchBar
-                defaultQuery={q ?? ""}
-                recentEvents={autocompleteItems}
-                isFallbackSuggestions={!hasRealEvents}
-              />
+              <div className="space-y-3">
+                <HeroSearchBar
+                  defaultQuery={q ?? ""}
+                  recentEvents={autocompleteItems}
+                  isFallbackSuggestions={!hasRealEvents}
+                />
+                <HeroFaceSearchTrigger />
+              </div>
 
               {/* Barra horizontal discreta com os 3 diferenciais */}
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
