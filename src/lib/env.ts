@@ -62,6 +62,13 @@ const envSchema = z.object({
   MP_CLIENT_SECRET: optionalNonEmptyString,
   MP_REDIRECT_URI: optionalUrl,
   MP_WEBHOOK_SECRET: optionalNonEmptyString,
+  FACE_RECOGNITION_PROVIDER: z
+    .enum(["local", "aws_rekognition", "mock"])
+    .default("local"),
+  FACE_MATCH_THRESHOLD: z.coerce.number().min(0.1).max(0.99).default(0.62),
+  AWS_REKOGNITION_REGION: optionalNonEmptyString,
+  AWS_ACCESS_KEY_ID: optionalNonEmptyString,
+  AWS_SECRET_ACCESS_KEY: optionalNonEmptyString,
 });
 
 export const env = envSchema.parse({
@@ -94,4 +101,9 @@ export const env = envSchema.parse({
   MP_CLIENT_SECRET: process.env.MP_CLIENT_SECRET,
   MP_REDIRECT_URI: process.env.MP_REDIRECT_URI,
   MP_WEBHOOK_SECRET: process.env.MP_WEBHOOK_SECRET,
+  FACE_RECOGNITION_PROVIDER: process.env.FACE_RECOGNITION_PROVIDER,
+  FACE_MATCH_THRESHOLD: process.env.FACE_MATCH_THRESHOLD,
+  AWS_REKOGNITION_REGION: process.env.AWS_REKOGNITION_REGION,
+  AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+  AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
 });

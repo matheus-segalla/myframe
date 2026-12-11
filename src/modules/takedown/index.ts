@@ -3,6 +3,7 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { getPublicPreviewUrl, getS3Client, isStorageConfigured } from "@/lib/storage";
+import { removeIndexedFacesForPhoto } from "@/modules/face-recognition";
 import { getPlatformSettings } from "@/modules/settings";
 
 export const createRemovalRequestSchema = z.object({
@@ -273,6 +274,10 @@ export async function resolveRemovalRequest(params: {
   ].filter((u): u is string => Boolean(u));
 
   const purgeResult = await purgeCloudflareCacheUrls(cdnUrls);
+
+  await removeIndexedFacesForPhoto(existing.photoId).catch((err) => {
+    console.error("[takedown] Erro ao remover faces indexadas:", err);
+  });
 
   await prisma.$transaction(async (tx) => {
     await tx.photo.update({

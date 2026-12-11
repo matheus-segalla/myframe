@@ -2,6 +2,7 @@ import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { getS3Client, isStorageConfigured } from "@/lib/storage";
+import { removeIndexedFacesForPhoto } from "@/modules/face-recognition";
 
 async function safeDeleteObject(bucket: string, key: string | null | undefined) {
   if (!key || key.startsWith("demo/") || !isStorageConfigured()) {
@@ -88,6 +89,7 @@ export async function purgeExpiredRetentionPhotos(): Promise<number> {
     await safeDeleteObject(env.S3_BUCKET_ORIGINALS, photo.originalKey);
     await safeDeleteObject(env.S3_BUCKET_PREVIEWS, photo.thumbKey);
     await safeDeleteObject(env.S3_BUCKET_PREVIEWS, photo.previewKey);
+    await removeIndexedFacesForPhoto(photo.id).catch(() => undefined);
   }
 
   await prisma.photo.updateMany({

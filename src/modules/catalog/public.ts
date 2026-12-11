@@ -198,6 +198,7 @@ export async function getPublicEventBySlug(slug: string) {
     accessCodeHash: event.accessCodeHash,
     accessCodeVersion: event.accessCodeVersion,
     allowSearchIndexing: event.allowSearchIndexing,
+    allowFaceSearch: event.allowFaceSearch,
     photographer: event.photographer,
     totalReadyPhotos: event._count.photos,
     albums: event.albums.map((a) => ({
@@ -236,9 +237,14 @@ export async function listPublicEventPhotos(params: {
   defaultPhotoPriceCents: number;
   albumId?: string;
   timeBucket?: string;
+  photoIds?: string[];
   cursor?: string;
   limit?: number;
 }): Promise<{ items: PublicPhotoItem[]; nextCursor: string | null }> {
+  if (params.photoIds && params.photoIds.length === 0) {
+    return { items: [], nextCursor: null };
+  }
+
   const safeLimit = Math.max(1, Math.min(60, params.limit ?? 60));
   const decodedCursor = decodeCursor(params.cursor);
 
@@ -248,6 +254,7 @@ export async function listPublicEventPhotos(params: {
       status: "ready",
       deletedAt: null,
       ...(params.albumId ? { albumId: params.albumId } : {}),
+      ...(params.photoIds ? { id: { in: params.photoIds } } : {}),
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: {

@@ -1,19 +1,12 @@
 import Link from "next/link";
-import { Camera } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 export function PublicFooter() {
   return (
     <footer className="border-t border-border bg-card">
       <div className="mx-auto flex max-w-[1360px] flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Camera className="h-3.5 w-3.5" />
-            </span>
-            <span className="font-serif text-base font-semibold tracking-tight text-foreground">
-              MYFRAME
-            </span>
-          </div>
+        <div className="space-y-2">
+          <BrandLogo variant="compact" />
           <p className="text-xs text-muted-foreground">
             Cada momento merece ser encontrado. Fotografia esportiva e de
             eventos com entrega imediata via Pix.
@@ -21,16 +14,28 @@ export function PublicFooter() {
         </div>
 
         <div className="flex flex-wrap items-center gap-5 text-xs text-muted-foreground">
-          <Link href="/eventos" className="hover:text-foreground transition-colors">
+          <Link
+            href="/eventos"
+            className="rounded transition-colors duration-150 hover:text-foreground"
+          >
             Explorar eventos
           </Link>
-          <Link href="/meus-pedidos" className="hover:text-foreground transition-colors">
+          <Link
+            href="/meus-pedidos"
+            className="rounded transition-colors duration-150 hover:text-foreground"
+          >
             Meus pedidos
           </Link>
-          <Link href="/cadastro-fotografo" className="hover:text-foreground transition-colors">
+          <Link
+            href="/cadastro-fotografo"
+            className="rounded transition-colors duration-150 hover:text-foreground"
+          >
             Sou fotógrafo
           </Link>
-          <Link href="/login" className="hover:text-foreground transition-colors">
+          <Link
+            href="/login"
+            className="rounded transition-colors duration-150 hover:text-foreground"
+          >
             Entrar
           </Link>
         </div>

@@ -2,7 +2,7 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { Check, Clock, Flag, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { Check, Clock, Flag, Plus, ScanFace, ShoppingBag, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import Counter from "yet-another-react-lightbox/plugins/counter";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/counter.css";
+import { FaceSearchModal } from "@/components/face-search-modal";
 import { TakedownModal } from "@/components/takedown-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,7 @@ interface EventGalleryProps {
     photographerId: string;
     photographerName: string;
     totalReadyPhotos: number;
+    allowFaceSearch?: boolean;
     albums: Array<{ id: string; name: string; photoCount: number }>;
     timeBuckets: TimeBucketOption[];
   };
@@ -117,6 +119,11 @@ export function EventGallery({ event }: EventGalleryProps) {
   const router = useRouter();
   const [selectedAlbumId, setSelectedAlbumId] = useState<string>("");
   const [selectedTimeBucket, setSelectedTimeBucket] = useState<string>("");
+  const [faceModalOpen, setFaceModalOpen] = useState(false);
+  const [faceFilter, setFaceFilter] = useState<{
+    photoIds: string[];
+    previewUrl: string | null;
+  } | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number>(-1);
   const [cartOpen, setCartOpen] = useState(false);
   const [takedownTargetPhotoId, setTakedownTargetPhotoId] = useState<
@@ -176,9 +183,28 @@ export function EventGallery({ event }: EventGalleryProps) {
       event.slug,
       selectedAlbumId,
       selectedTimeBucket,
+      faceFilter?.photoIds ?? null,
     ],
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }) => {
+      if (faceFilter) {
+        const res = await fetch(`/api/events/${event.slug}/photos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            limit: 60,
+            albumId: selectedAlbumId || undefined,
+            timeBucket: selectedTimeBucket || undefined,
+            photoIds: faceFilter.photoIds,
+            cursor: pageParam ? String(pageParam) : undefined,
+          }),
+        });
+        if (!res.ok) {
+          throw new Error("Não foi possível carregar as fotografias.");
+        }
+        return res.json();
+      }
+
       const sp = new URLSearchParams();
       sp.set("limit", "60");
       if (selectedAlbumId) sp.set("albumId", selectedAlbumId);
@@ -227,6 +253,23 @@ export function EventGallery({ event }: EventGalleryProps) {
     }
   }, [virtualRows, rows.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+  const clearFaceFilter = useCallback(() => {
+    setFaceFilter((prev) => {
+      if (prev?.previewUrl) {
+        URL.revokeObjectURL(prev.previewUrl);
+      }
+      return null;
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (faceFilter?.previewUrl) {
+        URL.revokeObjectURL(faceFilter.previewUrl);
+      }
+    };
+  }, [faceFilter]);
+
   const handleTogglePhoto = useCallback(
     (photo: PublicPhotoItem) => {
       const res = togglePhoto(
@@ -273,9 +316,56 @@ export function EventGallery({ event }: EventGalleryProps) {
 
   return (
     <div className="pb-24">
-      {/* Barra sticky de filtros: Subálbuns + Faixa de Horário */}
+      {/* Barra sticky de filtros: Reconhecimento Facial + Subálbuns + Faixa de Horário */}
       <div className="sticky top-[61px] z-20 border-b border-border bg-background">
         <div className="mx-auto max-w-[1360px] space-y-2.5 px-4 py-3 sm:px-6">
+          {event.allowFaceSearch !== false && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={faceFilter ? "outline" : "default"}
+                  onClick={() => setFaceModalOpen(true)}
+                  className="gap-1.5"
+                >
+                  <ScanFace className="h-4 w-4" />
+                  {faceFilter
+                    ? "Buscar com outra foto"
+                    : "Encontrar minhas fotos (Reconhecimento Facial)"}
+                </Button>
+
+                {faceFilter && (
+                  <div className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1 pl-1.5 pr-2.5 text-xs font-medium text-primary">
+                    {faceFilter.previewUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={faceFilter.previewUrl}
+                        alt="Sua foto de busca"
+                        className="h-5 w-5 rounded-full object-cover"
+                      />
+                    )}
+                    <span>
+                      Filtro facial ativo ({faceFilter.photoIds.length}{" "}
+                      {faceFilter.photoIds.length === 1
+                        ? "foto encontrada"
+                        : "fotos encontradas"}
+                      )
+                    </span>
+                    <button
+                      type="button"
+                      onClick={clearFaceFilter}
+                      aria-label="Limpar filtro facial"
+                      className="rounded-full p-0.5 hover:bg-primary/20 cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {event.albums.length > 0 && (
             <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
               <button
@@ -355,8 +445,33 @@ export function EventGallery({ event }: EventGalleryProps) {
             Erro ao carregar galeria. Tente recarregar a página.
           </p>
         ) : allPhotos.length === 0 ? (
-          <div className="rounded-md border border-border bg-card p-10 text-center text-sm text-muted-foreground">
-            Nenhuma foto disponível para este filtro ainda.
+          <div className="rounded-md border border-border bg-card p-10 text-center text-sm text-muted-foreground space-y-3">
+            <p>
+              {faceFilter
+                ? "Nenhuma foto deste evento corresponde ao rosto enviado."
+                : "Nenhuma foto disponível para este filtro ainda."}
+            </p>
+            {faceFilter && (
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setFaceModalOpen(true)}
+                >
+                  <ScanFace className="h-4 w-4" />
+                  Tentar outra foto
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={clearFaceFilter}
+                >
+                  Limpar filtro facial
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <div
@@ -790,6 +905,20 @@ export function EventGallery({ event }: EventGalleryProps) {
           onClose={() => setTakedownTargetPhotoId(undefined)}
         />
       )}
+
+      <FaceSearchModal
+        open={faceModalOpen}
+        eventSlug={event.slug}
+        eventTitle={event.title}
+        onClose={() => setFaceModalOpen(false)}
+        onMatchesFound={(result) => {
+          setFaceFilter((prev) => {
+            if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+            return result;
+          });
+          setLightboxIndex(-1);
+        }}
+      />
     </div>
   );
 }

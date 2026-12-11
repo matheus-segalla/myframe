@@ -1,9 +1,12 @@
 import "@/lib/load-env";
 import { PgBoss } from "pg-boss";
 import {
+  MEDIA_INDEX_FACES_QUEUE,
   MEDIA_PROCESS_PHOTO_QUEUE,
+  type MediaIndexFacesPayload,
   type MediaProcessPhotoPayload,
 } from "@/lib/queue";
+import { indexFacesForPhoto } from "@/modules/face-recognition";
 import { processUploadedPhoto } from "@/modules/media";
 import {
   cleanupOrphanPhotos,
@@ -45,6 +48,11 @@ async function main() {
     retryBackoff: true,
   });
 
+  await boss.createQueue(MEDIA_INDEX_FACES_QUEUE, {
+    retryLimit: 2,
+    retryBackoff: true,
+  });
+
   await boss.createQueue(MP_REFRESH_QUEUE, {
     retryLimit: 2,
     retryBackoff: true,
@@ -78,6 +86,20 @@ async function main() {
         console.log(`[worker] Processando foto ${job.data.photoId}...`);
         await processUploadedPhoto(job.data);
         console.log(`[worker] Foto ${job.data.photoId} pronta (ready).`);
+      }
+    },
+  );
+
+  await boss.work<MediaIndexFacesPayload>(
+    MEDIA_INDEX_FACES_QUEUE,
+    { pollingIntervalSeconds: 5, localConcurrency: 1, batchSize: 1 },
+    async (jobs) => {
+      for (const job of jobs) {
+        console.log(`[worker] Indexando rostos da foto ${job.data.photoId}...`);
+        const res = await indexFacesForPhoto(job.data.photoId);
+        console.log(
+          `[worker] Foto ${job.data.photoId}: ${res.faceCount} rosto(s) indexado(s).`,
+        );
       }
     },
   );

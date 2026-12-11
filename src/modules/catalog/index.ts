@@ -26,6 +26,7 @@ export const createEventSchema = z
     isPrivate: z.boolean().default(false),
     accessCode: z.string().trim().optional().nullable(),
     hasMinorsDeclared: z.boolean().default(false),
+    allowFaceSearch: z.boolean().optional(),
     confirmedMinorsDeclaration: z.literal(true, {
       error: "É obrigatório confirmar a declaração sobre menores e autorização de imagem.",
     }),
@@ -63,6 +64,7 @@ export const updateEventSchema = z
     isPrivate: z.boolean().optional(),
     accessCode: z.string().trim().optional().nullable(),
     hasMinorsDeclared: z.boolean().optional(),
+    allowFaceSearch: z.boolean().optional(),
     status: z.enum(["draft", "published", "archived"]).optional(),
   })
   .superRefine((data, ctx) => {
@@ -217,6 +219,7 @@ export async function createPhotographerEvent(params: {
         isPrivate: input.isPrivate,
         accessCodeHash,
         allowSearchIndexing: !input.isPrivate,
+        allowFaceSearch: input.allowFaceSearch ?? !input.hasMinorsDeclared,
         hasMinorsDeclared: input.hasMinorsDeclared,
         status: "draft",
         expiresAt,
@@ -299,6 +302,9 @@ export async function updatePhotographerEvent(params: {
   }
   if (input.hasMinorsDeclared !== undefined) {
     updateData.hasMinorsDeclared = input.hasMinorsDeclared;
+  }
+  if (input.allowFaceSearch !== undefined) {
+    updateData.allowFaceSearch = input.allowFaceSearch;
   }
 
   if (input.isPrivate !== undefined) {

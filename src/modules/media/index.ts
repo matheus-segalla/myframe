@@ -8,7 +8,10 @@ import exifr from "exifr";
 import sharp, { type Metadata } from "sharp";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
-import type { MediaProcessPhotoPayload } from "@/lib/queue";
+import {
+  enqueueFaceIndexingJobs,
+  type MediaProcessPhotoPayload,
+} from "@/lib/queue";
 import { getS3Client, isStorageConfigured } from "@/lib/storage";
 import { getPlatformSettings } from "@/modules/settings";
 
@@ -169,7 +172,7 @@ export async function processUploadedPhoto(
     },
     include: {
       event: {
-        select: { id: true, originalMetadataPolicy: true },
+        select: { id: true, originalMetadataPolicy: true, allowFaceSearch: true },
       },
     },
   });
@@ -382,6 +385,14 @@ export async function processUploadedPhoto(
     });
 
     await recalculateUploadBatch(photo.uploadBatchId);
+
+    if (photo.event.allowFaceSearch) {
+      await enqueueFaceIndexingJobs([
+        { photoId: photo.id, eventId: photo.eventId },
+      ]).catch((err) => {
+        console.warn("[media] Falha ao enfileirar indexação facial:", err);
+      });
+    }
   } catch (err) {
     const reason =
       err instanceof Error ? err.message.slice(0, 240) : "PROCESSING_ERROR";

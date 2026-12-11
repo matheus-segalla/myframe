@@ -142,6 +142,7 @@ export default async function PublicEventPage({
           photographerId: event.photographer.id,
           photographerName: event.photographer.displayName,
           totalReadyPhotos: event.totalReadyPhotos,
+          allowFaceSearch: event.allowFaceSearch,
           albums: event.albums,
           timeBuckets: event.timeBuckets,
         }}

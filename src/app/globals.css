@@ -1,53 +1,56 @@
 @import "tailwindcss";
 
 @theme {
-  /* MYFRAME — Light-First Modern Marketplace & shadcn/ui Tokens */
-  --color-background: #f8fafc;
-  --color-foreground: #0f172a;
+  /* MYFRAME — Light-First Marketplace Tokens (Brand MF) */
+  --color-background: #f8f9fa;
+  --color-foreground: #09090b;
 
   --color-card: #ffffff;
-  --color-card-foreground: #0f172a;
+  --color-card-foreground: #09090b;
 
   --color-popover: #ffffff;
-  --color-popover-foreground: #0f172a;
+  --color-popover-foreground: #09090b;
 
-  --color-primary: #4f46e5;
+  --color-primary: #5844ed;
   --color-primary-foreground: #ffffff;
+  --color-brand-accent: #7c3aed;
 
-  --color-secondary: #f1f5f9;
-  --color-secondary-foreground: #0f172a;
+  --color-secondary: #f4f4f5;
+  --color-secondary-foreground: #18181b;
 
-  --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
+  --color-muted: #f4f4f5;
+  --color-muted-foreground: #52525b;
 
-  --color-accent: #e2e8f0;
-  --color-accent-foreground: #0f172a;
+  --color-accent: #e4e4e7;
+  --color-accent-foreground: #09090b;
 
   --color-destructive: #dc2626;
   --color-destructive-foreground: #ffffff;
 
-  --color-border: #e2e8f0;
-  --color-input: #cbd5e1;
-  --color-ring: #4f46e5;
+  --color-border: #e4e4e7;
+  --color-input: #d4d4d8;
+  --color-ring: #5844ed;
 
-  /* Estados Semânticos */
+  /* Estados Semânticos (Contraste AA) */
   --color-success: #15803d;
   --color-success-foreground: #ffffff;
+  --color-success-subtle: #ecfdf5;
+  --color-success-border: #a7f3d0;
+
   --color-warning: #b45309;
   --color-warning-foreground: #ffffff;
+  --color-warning-subtle: #fffbeb;
+  --color-warning-border: #fde68a;
+
   --color-error: #dc2626;
   --color-error-foreground: #ffffff;
+  --color-error-subtle: #fef2f2;
+  --color-error-border: #fecaca;
 
-  /* Tokens de Marca & Superfícies */
-  --color-almost-black: #0f172a;
-  --color-deep-charcoal: #1e293b;
-  --color-warm-white: #f8fafc;
-  --color-neutral-gray: #64748b;
-  --color-lime-accent: #4f46e5;
-  --color-surface-container-low: #ffffff;
-  --color-surface-container: #f1f5f9;
-  --color-surface-container-high: #e2e8f0;
-  --color-outline-variant: #cbd5e1;
+  /* Superfícies Neutras */
+  --color-surface-low: #ffffff;
+  --color-surface: #f4f4f5;
+  --color-surface-high: #e4e4e7;
 
   /* Tipografia */
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -59,6 +62,7 @@
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
 
   /* Espaçamento / Gutters */
   --spacing-gutter-xs: 0.25rem;
@@ -69,27 +73,61 @@
   --spacing-section: 4rem;
 }
 
-/* Modo Claro para Painel Administrativo e Tabelas Densas */
-.light,
-[data-theme="light"] {
-  --color-background: #f7f7f5;
-  --color-foreground: #111318;
-  --color-card: #ffffff;
-  --color-card-foreground: #111318;
-  --color-popover: #ffffff;
-  --color-popover-foreground: #111318;
-  --color-secondary: #f0f0f7;
-  --color-secondary-foreground: #111318;
-  --color-muted: #f0f0f7;
-  --color-muted-foreground: #45474c;
-  --color-accent: #e2e2e9;
-  --color-accent-foreground: #111318;
-  --color-border: #d4d5dc;
-  --color-input: #d4d5dc;
-  --color-surface-container-low: #ffffff;
-  --color-surface-container: #f0f0f7;
-  --color-surface-container-high: #e2e2e9;
-  --color-outline-variant: #e2e2e9;
+/* Superfícies Dark Mode (Deep Zinc) */
+.dark,
+[data-theme="dark"] {
+  --color-background: #09090b;
+  --color-foreground: #fafafa;
+
+  --color-card: #111114;
+  --color-card-foreground: #fafafa;
+
+  --color-popover: #111114;
+  --color-popover-foreground: #fafafa;
+
+  --color-primary: #6d5bf5;
+  --color-primary-foreground: #ffffff;
+  --color-brand-accent: #8b5cf6;
+
+  --color-secondary: #18181b;
+  --color-secondary-foreground: #fafafa;
+
+  --color-muted: #18181b;
+  --color-muted-foreground: #a1a1aa;
+
+  --color-accent: #27272a;
+  --color-accent-foreground: #fafafa;
+
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+
+  --color-border: #27272a;
+  --color-input: #3f3f46;
+  --color-ring: #6d5bf5;
+
+  --color-success: #4ade80;
+  --color-success-foreground: #052e16;
+  --color-success-subtle: #052e16;
+  --color-success-border: #166534;
+
+  --color-warning: #fbbf24;
+  --color-warning-foreground: #451a03;
+  --color-warning-subtle: #451a03;
+  --color-warning-border: #92400e;
+
+  --color-error: #f87171;
+  --color-error-foreground: #450a0a;
+  --color-error-subtle: #450a0a;
+  --color-error-border: #991b1b;
+
+  --color-surface-low: #111114;
+  --color-surface: #18181b;
+  --color-surface-high: #27272a;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
@@ -98,6 +136,15 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .no-scrollbar {

@@ -62,6 +62,7 @@ export interface EventDetailProps {
     defaultPhotoPriceCents: number;
     isPrivate: boolean;
     hasMinorsDeclared: boolean;
+    allowFaceSearch?: boolean;
     status: string;
     expiresAt: string;
     totalPhotos: number;
@@ -97,6 +98,9 @@ export function EventManager({
     (event.defaultPhotoPriceCents / 100).toFixed(2).replace(".", ","),
   );
   const [isPrivate, setIsPrivate] = useState(event.isPrivate);
+  const [allowFaceSearch, setAllowFaceSearch] = useState(
+    event.allowFaceSearch ?? true,
+  );
   const [newAccessCode, setNewAccessCode] = useState("");
   const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
   const [settingsBusy, setSettingsBusy] = useState(false);
@@ -352,6 +356,7 @@ export function EventManager({
           defaultPhotoPriceCents: priceCents,
           status,
           isPrivate,
+          allowFaceSearch,
           ...(newAccessCode.trim() ? { accessCode: newAccessCode.trim() } : {}),
         }),
       });
@@ -830,6 +835,25 @@ export function EventManager({
                     />
                   </div>
                 )}
+
+                <label className="flex items-start gap-2 pt-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={allowFaceSearch}
+                    onChange={(e) => setAllowFaceSearch(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    <span className="font-medium">
+                      Permitir busca por reconhecimento facial neste evento
+                    </span>
+                    {event.hasMinorsDeclared && (
+                      <span className="block text-xs text-muted-foreground">
+                        Atenção: este evento possui menores declarados (LGPD Art. 14). Mantenha ativo apenas com autorização expressa dos responsáveis.
+                      </span>
+                    )}
+                  </span>
+                </label>
               </div>
 
               {settingsMsg && (

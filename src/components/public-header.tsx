@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Camera } from "lucide-react";
 import { AdminGlobalBanner } from "@/components/admin-global-banner";
+import { BrandLogo } from "@/components/brand-logo";
 import { UserAccountMenu } from "@/components/user-account-menu";
 
 export function PublicHeader({
@@ -11,44 +11,39 @@ export function PublicHeader({
   return (
     <>
       <AdminGlobalBanner />
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-card/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5 text-foreground transition-opacity hover:opacity-90"
+            className="flex shrink-0 items-center rounded-md text-foreground transition-opacity duration-150 hover:opacity-85"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-              <Camera className="h-4 w-4" />
-            </span>
-            <span className="font-serif text-base font-semibold tracking-tight sm:text-lg">
-              MYFRAME
-            </span>
+            <BrandLogo variant="compact" />
           </Link>
 
-          <nav className="flex shrink-0 items-center gap-1.5 sm:gap-4 text-xs sm:text-sm">
+          <nav className="flex shrink-0 items-center gap-1.5 text-xs sm:gap-3 sm:text-sm">
             <Link
               href="/eventos"
-              className={`px-2 py-1 rounded-md transition-colors ${
+              className={`inline-flex min-h-[36px] items-center rounded-lg px-2.5 py-1.5 transition-colors duration-150 ease-out ${
                 activeRoute === "events"
-                  ? "font-semibold text-primary bg-primary/8"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-primary/10 font-semibold text-primary"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
               Eventos
             </Link>
             <Link
               href="/meus-pedidos"
-              className={`hidden sm:inline-block px-2 py-1 rounded-md transition-colors ${
+              className={`hidden min-h-[36px] items-center rounded-lg px-2.5 py-1.5 transition-colors duration-150 ease-out sm:inline-flex ${
                 activeRoute === "orders"
-                  ? "font-semibold text-primary bg-primary/8"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-primary/10 font-semibold text-primary"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
               Meus pedidos
             </Link>
             <Link
               href="/cadastro-fotografo"
-              className="hidden md:inline-block px-2 py-1 text-muted-foreground transition-colors hover:text-foreground"
+              className="hidden min-h-[36px] items-center rounded-lg px-2.5 py-1.5 text-muted-foreground transition-colors duration-150 ease-out hover:bg-secondary hover:text-foreground md:inline-flex"
             >
               Sou fotógrafo
             </Link>

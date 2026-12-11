@@ -60,6 +60,7 @@ export default async function PhotographerEventDetailPage({
           defaultPhotoPriceCents: event.defaultPhotoPriceCents,
           isPrivate: event.isPrivate,
           hasMinorsDeclared: event.hasMinorsDeclared,
+          allowFaceSearch: event.allowFaceSearch,
           status: event.status,
           expiresAt: event.expiresAt.toISOString(),
           totalPhotos: event._count.photos,

@@ -20,6 +20,7 @@
     "worker:start": "tsx src/worker/index.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-rekognition": "^3.1189.0",
     "@aws-sdk/client-s3": "3.1186.0",
     "@aws-sdk/s3-request-presigner": "3.1186.0",
     "@better-auth/prisma-adapter": "1.7.30",
@@ -29,6 +30,7 @@
     "@prisma/client": "7.10.1",
     "@tanstack/react-query": "5.108.7",
     "@tanstack/react-virtual": "3.14.32",
+    "@vladmandic/human": "^3.3.6",
     "better-auth": "1.7.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
