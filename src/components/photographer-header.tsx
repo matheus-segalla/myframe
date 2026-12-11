@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminGlobalBanner } from "@/components/admin-global-banner";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { UserAccountMenu } from "@/components/user-account-menu";
 
 export function PhotographerHeader({
@@ -50,6 +51,7 @@ export function PhotographerHeader({
             >
               Vitrine
             </Link>
+            <ThemeToggle />
             <UserAccountMenu variant="photographer" />
           </nav>
         </div>

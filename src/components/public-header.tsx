@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminGlobalBanner } from "@/components/admin-global-banner";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { UserAccountMenu } from "@/components/user-account-menu";
 
 export function PublicHeader({
@@ -47,6 +48,7 @@ export function PublicHeader({
             >
               Sou fotógrafo
             </Link>
+            <ThemeToggle />
             <UserAccountMenu variant="public" />
           </nav>
         </div>

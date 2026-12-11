@@ -147,6 +147,12 @@ export async function getPublicEventBySlug(slug: string) {
           },
         },
       },
+      photos: {
+        where: { status: "ready", deletedAt: null },
+        orderBy: [{ capturedAt: "asc" }, { createdAt: "asc" }],
+        take: 1,
+        select: { previewKey: true, thumbKey: true },
+      },
       _count: {
         select: {
           photos: { where: { status: "ready", deletedAt: null } },
@@ -200,6 +206,9 @@ export async function getPublicEventBySlug(slug: string) {
     allowSearchIndexing: event.allowSearchIndexing,
     allowFaceSearch: event.allowFaceSearch,
     photographer: event.photographer,
+    coverUrl: getPublicPreviewUrl(
+      event.photos[0]?.previewKey ?? event.photos[0]?.thumbKey,
+    ),
     totalReadyPhotos: event._count.photos,
     albums: event.albums.map((a) => ({
       id: a.id,
