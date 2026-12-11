@@ -434,9 +434,11 @@ export async function deleteAlbum(params: {
 
 export {
   getPublicEventBySlug,
+  listPublishedEventLocations,
   listPublishedPublicEvents,
   listPublicEventPhotos,
   type PublicEventSummary,
   type PublicPhotoItem,
+  type PublishedEventFiltersMeta,
   type TimeBucketOption,
 } from "./public";

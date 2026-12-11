@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowRight,
   Calendar,
+  ChevronDown,
   MapPin,
   ScanFace,
   Search,
@@ -29,6 +30,11 @@ interface FilteredEventItem {
   coverUrl: string | null;
 }
 
+interface HeroFaceSearchTriggerProps {
+  availableCities: Array<{ city: string; state: string }>;
+  datesByCity?: Record<string, string[]>;
+}
+
 const MODALIDADES = [
   "Corrida",
   "Maratona",
@@ -47,7 +53,16 @@ function formatEventDate(value: string): string {
   }).format(new Date(value));
 }
 
-export function HeroFaceSearchTrigger() {
+function formatBrDateFromIso(isoDate: string): string {
+  const [yyyy, mm, dd] = isoDate.split("-");
+  if (!yyyy || !mm || !dd) return isoDate;
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+export function HeroFaceSearchTrigger({
+  availableCities,
+  datesByCity = {},
+}: HeroFaceSearchTriggerProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -60,21 +75,26 @@ export function HeroFaceSearchTrigger() {
   const [hasSearched, setHasSearched] = useState(false);
   const [results, setResults] = useState<FilteredEventItem[]>([]);
 
-  const hasAnyFilter = Boolean(modality.trim() || city.trim() || date.trim());
+  const filledCount =
+    (modality.trim() ? 1 : 0) + (city.trim() ? 1 : 0) + (date.trim() ? 1 : 0);
+  const allFiltersFilled = filledCount === 3;
+  const hasAnyFilter = filledCount > 0;
+  const suggestedDatesForCity = city ? (datesByCity[city] ?? []).slice(0, 4) : [];
 
   async function handleFilterSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!hasAnyFilter) return;
+    if (!allFiltersFilled) return;
 
     setBusy(true);
     setError(null);
     setHasSearched(true);
 
     try {
-      const params = new URLSearchParams();
-      if (modality.trim()) params.set("q", modality.trim());
-      if (city.trim()) params.set("city", city.trim());
-      if (date.trim()) params.set("date", date.trim());
+      const params = new URLSearchParams({
+        q: modality.trim(),
+        city: city.trim(),
+        date: date.trim(),
+      });
 
       const res = await fetch(`/api/events?${params.toString()}`);
       const data = (await res.json().catch(() => ({}))) as {
@@ -128,7 +148,7 @@ export function HeroFaceSearchTrigger() {
           <ArrowRight className="h-3.5 w-3.5 shrink-0" />
         </button>
         <span className="text-xs text-muted-foreground">
-          Pré-filtro por cidade, data e modalidade
+          Pré-filtro obrigatório por cidade, data e modalidade
         </span>
       </div>
 
@@ -139,16 +159,18 @@ export function HeroFaceSearchTrigger() {
         }}
         variant="dialog"
         title="Encontrar fotos com sua selfie"
-        description="Filtre primeiro o evento por cidade, data ou modalidade para uma busca facial rápida e precisa."
+        description="Selecione os 3 filtros obrigatórios para localizar o evento exato antes da busca facial."
         icon={<ScanFace className="h-5 w-5" />}
         closeDisabled={busy}
         className="max-w-xl"
       >
         <div className="space-y-5 p-5">
           <form onSubmit={handleFilterSubmit} className="space-y-4">
-            {/* Modalidade */}
+            {/* Modalidade * */}
             <div className="space-y-2">
-              <Label>Modalidade do evento</Label>
+              <Label>
+                Modalidade do evento <span className="text-error">*</span>
+              </Label>
               <div className="flex flex-wrap gap-2">
                 {MODALIDADES.map((item) => {
                   const active = modality === item;
@@ -170,28 +192,53 @@ export function HeroFaceSearchTrigger() {
               </div>
             </div>
 
-            {/* Cidade + Data */}
+            {/* Cidade * + Data * */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="face-prefilter-city">Cidade</Label>
+                <Label htmlFor="face-prefilter-city">
+                  Cidade <span className="text-error">*</span>
+                </Label>
                 <div className="relative">
                   <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
+                  <select
                     id="face-prefilter-city"
-                    type="text"
+                    required
+                    disabled={availableCities.length === 0 || busy}
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="Ex.: São Paulo"
-                    className="h-11 pl-9"
-                  />
+                    onChange={(e) => {
+                      const nextCity = e.target.value;
+                      setCity(nextCity);
+                      const cityDates = datesByCity[nextCity];
+                      if (cityDates?.length && !date) {
+                        setDate(cityDates[0]);
+                      }
+                    }}
+                    className="flex h-11 w-full appearance-none rounded-lg border border-input bg-card pl-9 pr-9 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <option value="">
+                      {availableCities.length === 0
+                        ? "Nenhuma cidade disponível no momento"
+                        : "Selecione uma cidade..."}
+                    </option>
+                    {availableCities.map((c) => (
+                      <option key={c.city} value={c.city}>
+                        {c.city} ({c.state})
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="face-prefilter-date">Data do evento</Label>
+                <Label htmlFor="face-prefilter-date">
+                  Data do evento <span className="text-error">*</span>
+                </Label>
                 <Input
                   id="face-prefilter-date"
                   type="date"
+                  required
+                  disabled={busy}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   className="h-11"
@@ -199,9 +246,44 @@ export function HeroFaceSearchTrigger() {
               </div>
             </div>
 
+            {/* Sugestões rápidas de datas disponíveis na cidade selecionada */}
+            {suggestedDatesForCity.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-secondary/40 px-3 py-2">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Datas disponíveis em {city}:
+                </span>
+                {suggestedDatesForCity.map((iso) => {
+                  const isSelected = date === iso;
+                  return (
+                    <button
+                      key={iso}
+                      type="button"
+                      onClick={() => setDate(iso)}
+                      className={`inline-flex min-h-7 cursor-pointer items-center rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums transition-colors duration-150 ease-out ${
+                        isSelected
+                          ? "border-[#5844ED] bg-[#5844ED]/12 text-[#5844ED] dark:text-[#a78bfa]"
+                          : "border-border bg-card text-foreground hover:border-[#5844ED]/40"
+                      }`}
+                    >
+                      {formatBrDateFromIso(iso)}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <p className="text-xs text-muted-foreground">
-                Preencha pelo menos 1 filtro para localizar o evento.
+              <p className="text-xs text-muted-foreground tabular-nums">
+                <strong
+                  className={
+                    allFiltersFilled
+                      ? "font-semibold text-success"
+                      : "font-semibold text-foreground"
+                  }
+                >
+                  {filledCount}/3
+                </strong>{" "}
+                filtros obrigatórios preenchidos
               </p>
               <div className="flex items-center gap-2">
                 {hasAnyFilter && (
@@ -217,7 +299,7 @@ export function HeroFaceSearchTrigger() {
                 )}
                 <Button
                   type="submit"
-                  disabled={!hasAnyFilter || busy}
+                  disabled={!allFiltersFilled || busy}
                   className="h-11 bg-[#5844ED] text-white hover:bg-[#7C3AED]"
                 >
                   <SlidersHorizontal className="h-4 w-4" />
@@ -258,7 +340,7 @@ export function HeroFaceSearchTrigger() {
               <EmptyState
                 icon={<Search className="h-5 w-5" />}
                 title="Nenhum evento compatível encontrado"
-                description="Tente remover a data exata ou buscar apenas por cidade ou modalidade."
+                description="Não encontramos eventos com essa combinação de modalidade, cidade e data. Ajuste um dos 3 filtros para tentar novamente."
                 action={
                   <Button
                     type="button"

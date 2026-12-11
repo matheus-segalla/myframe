@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Calendar, MapPin, Search } from "lucide-react";
+import { ArrowRight, Calendar, MapPin, Search, X } from "lucide-react";
 
 export interface HeroAutocompleteItem {
   id: string;
@@ -93,8 +93,18 @@ export function HeroSearchBar({
             autoComplete="off"
             placeholder="Buscar pelo nome do evento..."
             aria-label="Nome do evento"
-            className="h-11 w-full rounded-xl bg-transparent pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+            className="h-11 w-full rounded-xl bg-transparent pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
+          {query.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Limpar busca"
+              className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         <button

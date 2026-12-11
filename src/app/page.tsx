@@ -20,7 +20,10 @@ import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { listPublishedPublicEvents } from "@/modules/catalog";
+import {
+  listPublishedEventLocations,
+  listPublishedPublicEvents,
+} from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -108,7 +111,10 @@ export default async function HomePage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  const events = await listPublishedPublicEvents(q);
+  const [events, filtersMeta] = await Promise.all([
+    listPublishedPublicEvents(q),
+    listPublishedEventLocations(),
+  ]);
 
   const hasRealEvents = events.length > 0;
   const autocompleteItems: HeroAutocompleteItem[] = hasRealEvents
@@ -165,7 +171,10 @@ export default async function HomePage({
                   recentEvents={autocompleteItems}
                   isFallbackSuggestions={!hasRealEvents}
                 />
-                <HeroFaceSearchTrigger />
+                <HeroFaceSearchTrigger
+                  availableCities={filtersMeta.cities}
+                  datesByCity={filtersMeta.datesByCity}
+                />
               </div>
 
               {/* Barra horizontal discreta com os 3 diferenciais */}
@@ -280,7 +289,7 @@ export default async function HomePage({
                 </div>
 
                 {/* Card Flutuante 3 — Meio direito: Fotógrafo Oficial */}
-                <div className="pointer-events-none absolute bottom-[34%] right-0 z-20 flex items-start gap-2 rounded-2xl border border-white/80 bg-white/95 px-3 py-2.5 shadow-xl shadow-zinc-900/12 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/92 dark:shadow-black/50">
+                <div className="pointer-events-none absolute bottom-[34%] right-0 z-20 hidden items-start gap-2 rounded-2xl border border-white/80 bg-white/95 px-3 py-2.5 shadow-xl shadow-zinc-900/12 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/92 dark:shadow-black/50 sm:flex">
                   <Camera className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                   <div className="leading-tight">
                     <p className="text-xs font-bold text-foreground">

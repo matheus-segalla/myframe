@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { Calendar, MapPin, Search, SlidersHorizontal } from "lucide-react";
+import { Calendar, ChevronDown, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { EventCard } from "@/components/event-card";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import { listPublishedPublicEvents } from "@/modules/catalog";
+import {
+  listPublishedEventLocations,
+  listPublishedPublicEvents,
+} from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -36,11 +39,16 @@ export default async function EventosDiscoveryPage({
   const { q, city, date } = await searchParams;
   const weekendIso = getNextWeekendIsoDate();
   const isWeekendActive = date === weekendIso;
-  const events = await listPublishedPublicEvents({
-    query: q,
-    city,
-    date,
-  });
+  const [events, filtersMeta] = await Promise.all([
+    listPublishedPublicEvents({
+      query: q,
+      city,
+      date,
+    }),
+    listPublishedEventLocations(),
+  ]);
+  const hasSelectedCityInList =
+    !city || filtersMeta.cities.some((c) => c.city.toLowerCase() === city.toLowerCase());
 
   const hasFilters = Boolean(q || city || date);
 
@@ -80,12 +88,23 @@ export default async function EventosDiscoveryPage({
 
               <div className="relative lg:col-span-3">
                 <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
+                <select
                   name="city"
                   defaultValue={city ?? ""}
-                  placeholder="Cidade (ex.: São Paulo)"
-                  className="h-11 bg-card pl-10 sm:h-10"
-                />
+                  aria-label="Cidade do evento"
+                  className="flex h-11 w-full appearance-none rounded-lg border border-input bg-card pl-10 pr-9 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:h-10"
+                >
+                  <option value="">Todas as cidades</option>
+                  {!hasSelectedCityInList && city && (
+                    <option value={city}>{city}</option>
+                  )}
+                  {filtersMeta.cities.map((c) => (
+                    <option key={c.city} value={c.city}>
+                      {c.city} ({c.state})
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               </div>
 
               <div className="relative lg:col-span-2">

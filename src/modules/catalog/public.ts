@@ -14,6 +14,11 @@ export interface PublicEventSummary {
   coverUrl: string | null;
 }
 
+export interface PublishedEventFiltersMeta {
+  cities: Array<{ city: string; state: string }>;
+  datesByCity: Record<string, string[]>;
+}
+
 export interface TimeBucketOption {
   id: string; // "HH:MM-HH:MM" no fuso America/Sao_Paulo
   label: string;
@@ -122,6 +127,54 @@ export async function listPublishedPublicEvents(
     photoCount: ev._count.photos,
     coverUrl: getPublicPreviewUrl(ev.photos[0]?.thumbKey),
   }));
+}
+
+export async function listPublishedEventLocations(): Promise<PublishedEventFiltersMeta> {
+  const rows = await prisma.event.findMany({
+    where: {
+      status: "published",
+      isPrivate: false,
+      deletedAt: null,
+      photographer: { status: "active" },
+    },
+    orderBy: [{ eventDate: "desc" }],
+    select: {
+      locationCity: true,
+      locationState: true,
+      eventDate: true,
+    },
+  });
+
+  const cityMap = new Map<string, string>();
+  const datesMap = new Map<string, Set<string>>();
+
+  for (const row of rows) {
+    const city = row.locationCity.trim();
+    if (!city) continue;
+
+    if (!cityMap.has(city)) {
+      cityMap.set(city, row.locationState.trim());
+    }
+
+    const isoDate = row.eventDate.toISOString().slice(0, 10);
+    let dateSet = datesMap.get(city);
+    if (!dateSet) {
+      dateSet = new Set<string>();
+      datesMap.set(city, dateSet);
+    }
+    dateSet.add(isoDate);
+  }
+
+  const cities = Array.from(cityMap.entries())
+    .map(([city, state]) => ({ city, state }))
+    .sort((a, b) => a.city.localeCompare(b.city, "pt-BR"));
+
+  const datesByCity: Record<string, string[]> = {};
+  for (const [city, dateSet] of datesMap.entries()) {
+    datesByCity[city] = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+  }
+
+  return { cities, datesByCity };
 }
 
 export async function getPublicEventBySlug(slug: string) {
