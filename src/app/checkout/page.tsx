@@ -138,7 +138,7 @@ export default function CheckoutPage() {
                   <CardTitle className="text-base sm:text-lg">
                     Resumo do pedido
                   </CardTitle>
-                  <Badge variant="secondary" className="font-mono tabular-nums">
+                  <Badge variant="secondary" className="tabular-nums">
                     {cartList.length}{" "}
                     {cartList.length === 1 ? "foto" : "fotos"}
                   </Badge>
@@ -168,10 +168,10 @@ export default function CheckoutPage() {
                           </div>
                         )}
                         <div className="min-w-0 space-y-0.5">
-                          <p className="truncate font-mono text-[11px] text-muted-foreground tabular-nums">
+                          <p className="truncate text-[11px] text-muted-foreground tabular-nums">
                             #{item.id.slice(0, 8)}
                           </p>
-                          <p className="font-mono font-semibold text-foreground tabular-nums">
+                          <p className="font-semibold text-foreground tabular-nums">
                             {formatBrl(item.priceCents)}
                           </p>
                         </div>
@@ -192,7 +192,7 @@ export default function CheckoutPage() {
                   <span className="text-sm font-medium text-muted-foreground">
                     Total Pix
                   </span>
-                  <span className="font-mono text-xl font-semibold text-primary tabular-nums">
+                  <span className="text-xl font-semibold text-primary tabular-nums">
                     {formatBrl(totalCents)}
                   </span>
                 </div>
@@ -246,7 +246,7 @@ export default function CheckoutPage() {
                         value={buyerCpf}
                         onChange={(e) => setBuyerCpf(e.target.value)}
                         placeholder="000.000.000-00"
-                        className="h-11 font-mono tabular-nums"
+                        className="h-11 tabular-nums"
                       />
                     </div>
                     <div className="space-y-1.5">

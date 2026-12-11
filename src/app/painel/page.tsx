@@ -96,7 +96,7 @@ export default async function PainelFotografoPage({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
                 Painel do Fotógrafo
               </h1>
               {isAdminGlobalView && (
@@ -142,7 +142,7 @@ export default async function PainelFotografoPage({
               Slug público:{" "}
               <code className="font-mono text-foreground">/{profile.slug}</code>{" "}
               · {profile.city || "-"}/{profile.state || "-"} · Comissão:{" "}
-              <span className="font-mono text-foreground tabular-nums">
+              <span className="text-foreground tabular-nums">
                 {(profile.commissionRateBps / 100).toFixed(2)}%
               </span>{" "}
               + taxa do gateway
@@ -237,14 +237,14 @@ export default async function PainelFotografoPage({
                           </div>
                           <CardDescription className="text-xs">
                             {ev.locationCity}/{ev.locationState} ·{" "}
-                            <span className="font-mono font-semibold text-primary tabular-nums">
+                            <span className="font-semibold text-primary tabular-nums">
                               {formatCurrency(ev.defaultPhotoPriceCents)}
                             </span>
                             {ev.isPrivate ? " · Privado" : ""}
                           </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4 text-xs text-muted-foreground">
-                          <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums">
+                          <div className="flex flex-wrap items-center gap-3 tabular-nums">
                             <span className="inline-flex items-center gap-1">
                               <CalendarDays className="h-3.5 w-3.5" />
                               {new Date(ev.eventDate).toLocaleDateString("pt-BR", {

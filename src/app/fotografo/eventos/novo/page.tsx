@@ -104,7 +104,7 @@ export default function NewEventPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="font-serif text-2xl">
+            <CardTitle className="text-2xl font-bold tracking-[-0.02em]">
               Criar Novo Evento
             </CardTitle>
             <CardDescription>
@@ -168,7 +168,7 @@ export default function NewEventPage() {
                   value={priceBrl}
                   onChange={(e) => setPriceBrl(e.target.value)}
                   placeholder="20,00"
-                  className="font-mono tabular-nums"
+                  className="tabular-nums"
                 />
               </div>
               <div className="space-y-2">

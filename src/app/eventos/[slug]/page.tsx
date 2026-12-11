@@ -151,7 +151,7 @@ export default async function PublicEventPage({
           {/* Conteúdo principal da capa */}
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl space-y-3">
-              <h1 className="font-serif text-2xl font-semibold leading-tight tracking-tight text-white sm:text-4xl lg:text-[42px]">
+              <h1 className="text-2xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-4xl lg:text-[42px]">
                 {event.title}
               </h1>
 
@@ -190,7 +190,7 @@ export default async function PublicEventPage({
             <div className="flex shrink-0 items-center gap-4 self-start rounded-xl border border-white/12 bg-black/40 px-4 py-3 backdrop-blur-xs lg:self-end">
               <div>
                 <p className="text-[11px] text-zinc-400">Fotos na galeria</p>
-                <p className="inline-flex items-center gap-1.5 font-mono text-base font-semibold text-white tabular-nums">
+                <p className="inline-flex items-center gap-1.5 text-base font-semibold text-white tabular-nums">
                   <Camera className="h-4 w-4 text-[#7c3aed]" />
                   {event.totalReadyPhotos.toLocaleString("pt-BR")}
                 </p>
@@ -198,7 +198,7 @@ export default async function PublicEventPage({
               <div className="h-8 w-px bg-white/15" />
               <div>
                 <p className="text-[11px] text-zinc-400">A partir de</p>
-                <p className="font-mono text-base font-semibold text-white tabular-nums">
+                <p className="text-base font-semibold text-white tabular-nums">
                   {formatBrl(event.defaultPhotoPriceCents)}
                 </p>
               </div>

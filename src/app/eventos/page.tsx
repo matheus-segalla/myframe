@@ -41,7 +41,7 @@ export default async function EventosDiscoveryPage({
       <section className="border-b border-border bg-card">
         <div className="mx-auto max-w-[1360px] space-y-6 px-4 py-8 sm:px-6 sm:py-10">
           <div className="space-y-1.5">
-            <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="text-2xl font-bold tracking-[-0.025em] text-foreground sm:text-4xl">
               Descoberta de Eventos
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -133,7 +133,7 @@ export default async function EventosDiscoveryPage({
         {/* Resultados */}
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>
-            <strong className="font-mono font-semibold text-foreground tabular-nums">
+            <strong className="font-semibold text-foreground tabular-nums">
               {events.length}
             </strong>{" "}
             {events.length === 1 ? "evento encontrado" : "eventos encontrados"}

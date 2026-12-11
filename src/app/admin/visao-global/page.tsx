@@ -112,7 +112,7 @@ export default async function AdminGlobalViewPage() {
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-serif text-lg font-semibold tracking-tight">
+                <span className="text-lg font-bold tracking-tight">
                   Visão Global (Admin)
                 </span>
                 <Badge variant="default">Exclusivo Admin</Badge>
@@ -157,7 +157,7 @@ export default async function AdminGlobalViewPage() {
                 <span>Fotógrafos</span>
                 <Users className="h-4 w-4 text-primary" />
               </CardDescription>
-              <CardTitle className="font-mono text-2xl tabular-nums">
+              <CardTitle className="text-2xl font-bold tabular-nums">
                 {photographersCount}
               </CardTitle>
             </CardHeader>
@@ -172,7 +172,7 @@ export default async function AdminGlobalViewPage() {
                 <span>Eventos</span>
                 <FolderKanban className="h-4 w-4 text-primary" />
               </CardDescription>
-              <CardTitle className="font-mono text-2xl tabular-nums">
+              <CardTitle className="text-2xl font-bold tabular-nums">
                 {eventsCount}
               </CardTitle>
             </CardHeader>
@@ -187,7 +187,7 @@ export default async function AdminGlobalViewPage() {
                 <span>Fotos Prontas</span>
                 <Camera className="h-4 w-4 text-primary" />
               </CardDescription>
-              <CardTitle className="font-mono text-2xl tabular-nums">
+              <CardTitle className="text-2xl font-bold tabular-nums">
                 {readyPhotosCount}
               </CardTitle>
             </CardHeader>
@@ -202,13 +202,13 @@ export default async function AdminGlobalViewPage() {
                 <span>Receita Paga</span>
                 <DollarSign className="h-4 w-4 text-primary" />
               </CardDescription>
-              <CardTitle className="font-mono text-2xl tabular-nums">
+              <CardTitle className="text-2xl font-bold tabular-nums">
                 {formatBrl(paidOrdersAgg._sum.totalCents ?? 0)}
               </CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground tabular-nums">
               {paidOrdersAgg._count._all} pedidos · Comissão{" "}
-              <span className="font-mono text-foreground">
+              <span className="font-medium text-foreground tabular-nums">
                 {formatBrl(paidOrdersAgg._sum.platformFeeCents ?? 0)}
               </span>
             </CardContent>
@@ -220,7 +220,7 @@ export default async function AdminGlobalViewPage() {
                 <span>Remoções LGPD</span>
                 <ShieldAlert className="h-4 w-4 text-primary" />
               </CardDescription>
-              <CardTitle className="font-mono text-2xl tabular-nums">
+              <CardTitle className="text-2xl font-bold tabular-nums">
                 {openTakedownsCount}
               </CardTitle>
             </CardHeader>
@@ -278,13 +278,13 @@ export default async function AdminGlobalViewPage() {
                           </span>
                           <span>
                             Eventos:{" "}
-                            <strong className="font-mono text-foreground">
+                            <strong className="font-semibold text-foreground tabular-nums">
                               {p._count.events}
                             </strong>
                           </span>
                           <span>
                             Vendas:{" "}
-                            <strong className="font-mono text-foreground">
+                            <strong className="font-semibold text-foreground tabular-nums">
                               {p._count.orders}
                             </strong>
                           </span>
@@ -341,10 +341,10 @@ export default async function AdminGlobalViewPage() {
                             <td className="py-3 pr-4">
                               <Badge variant={st.variant}>{st.label}</Badge>
                             </td>
-                            <td className="py-3 pr-4 font-mono tabular-nums">
+                            <td className="py-3 pr-4 tabular-nums">
                               {p._count.events}
                             </td>
-                            <td className="py-3 pr-4 font-mono tabular-nums">
+                            <td className="py-3 pr-4 tabular-nums">
                               {p._count.orders}
                             </td>
                             <td className="py-3 text-right">
@@ -413,7 +413,7 @@ export default async function AdminGlobalViewPage() {
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground tabular-nums">
                           <span>{ev.photographer.displayName}</span>
-                          <span className="font-mono">
+                          <span className="tabular-nums">
                             {new Date(ev.eventDate).toLocaleDateString(
                               "pt-BR",
                               { timeZone: "UTC" },
@@ -421,13 +421,13 @@ export default async function AdminGlobalViewPage() {
                           </span>
                           <span>
                             Fotos:{" "}
-                            <strong className="font-mono text-foreground">
+                            <strong className="font-semibold text-foreground tabular-nums">
                               {ev._count.photos}
                             </strong>
                           </span>
                           <span>
                             Pedidos:{" "}
-                            <strong className="font-mono text-foreground">
+                            <strong className="font-semibold text-foreground tabular-nums">
                               {ev._count.orders}
                             </strong>
                           </span>
@@ -491,7 +491,7 @@ export default async function AdminGlobalViewPage() {
                             <td className="py-3 pr-4 text-muted-foreground">
                               {ev.photographer.displayName}
                             </td>
-                            <td className="py-3 pr-4 font-mono tabular-nums text-muted-foreground">
+                            <td className="py-3 pr-4 tabular-nums text-muted-foreground">
                               {new Date(ev.eventDate).toLocaleDateString(
                                 "pt-BR",
                                 { timeZone: "UTC" },
@@ -500,10 +500,10 @@ export default async function AdminGlobalViewPage() {
                             <td className="py-3 pr-4">
                               <Badge variant={st.variant}>{st.label}</Badge>
                             </td>
-                            <td className="py-3 pr-4 font-mono tabular-nums">
+                            <td className="py-3 pr-4 tabular-nums">
                               {ev._count.photos}
                             </td>
-                            <td className="py-3 pr-4 font-mono tabular-nums">
+                            <td className="py-3 pr-4 tabular-nums">
                               {ev._count.orders}
                             </td>
                             <td className="py-3 text-right">

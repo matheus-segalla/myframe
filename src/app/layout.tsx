@@ -1,18 +1,11 @@
 import type { Metadata } from "next";
-import { Gelasio, Inter, Source_Code_Pro } from "next/font/google";
+import { Inter, Source_Code_Pro } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-  display: "swap",
-});
-
-const gelasio = Gelasio({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-gelasio",
   display: "swap",
 });
 
@@ -38,7 +31,7 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       suppressHydrationWarning
-      className={`${inter.variable} ${gelasio.variable} ${sourceCodePro.variable}`}
+      className={`${inter.variable} ${sourceCodePro.variable}`}
     >
       <head>
         <script

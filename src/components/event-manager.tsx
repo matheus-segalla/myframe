@@ -583,10 +583,10 @@ export function EventManager({
                         <p className="text-sm font-semibold text-foreground">
                           Progresso do lote
                         </p>
-                        <span className="font-mono text-sm font-semibold text-primary tabular-nums">
+                        <span className="text-sm font-semibold text-primary tabular-nums">
                           {stats.overallPct}%
                         </span>
-                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                        <span className="text-xs text-muted-foreground tabular-nums">
                           ({stats.completedTotal} / {stats.total})
                         </span>
                       </div>
@@ -675,7 +675,7 @@ export function EventManager({
                       <p className="text-[11px] font-medium text-success">
                         Enviadas
                       </p>
-                      <p className="mt-0.5 font-mono text-base font-semibold text-success tabular-nums">
+                      <p className="mt-0.5 text-base font-semibold text-success tabular-nums">
                         {stats.done}
                       </p>
                     </div>
@@ -683,7 +683,7 @@ export function EventManager({
                       <p className="text-[11px] font-medium text-muted-foreground">
                         Pendentes / Ativas
                       </p>
-                      <p className="mt-0.5 font-mono text-base font-semibold text-foreground tabular-nums">
+                      <p className="mt-0.5 text-base font-semibold text-foreground tabular-nums">
                         {stats.queued + stats.active}
                       </p>
                     </div>
@@ -691,7 +691,7 @@ export function EventManager({
                       <p className="text-[11px] font-medium text-muted-foreground">
                         Duplicadas
                       </p>
-                      <p className="mt-0.5 font-mono text-base font-semibold text-foreground tabular-nums">
+                      <p className="mt-0.5 text-base font-semibold text-foreground tabular-nums">
                         {stats.duplicate}
                       </p>
                     </div>
@@ -712,7 +712,7 @@ export function EventManager({
                         Falhas
                       </p>
                       <p
-                        className={`mt-0.5 font-mono text-base font-semibold tabular-nums ${
+                        className={`mt-0.5 text-base font-semibold tabular-nums ${
                           stats.failed > 0 ? "text-error" : "text-foreground"
                         }`}
                       >
@@ -797,7 +797,7 @@ export function EventManager({
                             </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
-                            <span className="w-10 text-right font-mono text-muted-foreground tabular-nums">
+                            <span className="w-10 text-right text-muted-foreground tabular-nums">
                               {item.progress}%
                             </span>
                             <Badge
@@ -824,7 +824,7 @@ export function EventManager({
 
                   {totalPages > 1 && (
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                      <span className="font-mono tabular-nums">
+                      <span className="tabular-nums">
                         Página {visiblePage} de {totalPages}
                       </span>
                       <div className="flex gap-2">
@@ -865,19 +865,19 @@ export function EventManager({
                     </div>
                     <p className="text-muted-foreground tabular-nums">
                       Enviadas p/ R2:{" "}
-                      <strong className="font-mono text-foreground">
+                      <strong className="font-semibold text-foreground tabular-nums">
                         {batchStatusData.counts.uploaded ?? 0}
                       </strong>{" "}
                       · Em processamento:{" "}
-                      <strong className="font-mono text-foreground">
+                      <strong className="font-semibold text-foreground tabular-nums">
                         {batchStatusData.counts.processing ?? 0}
                       </strong>{" "}
                       · Prontas:{" "}
-                      <strong className="font-mono text-success">
+                      <strong className="font-semibold text-success tabular-nums">
                         {batchStatusData.counts.ready ?? 0}
                       </strong>{" "}
                       · Falhas:{" "}
-                      <strong className="font-mono text-error">
+                      <strong className="font-semibold text-error tabular-nums">
                         {(batchStatusData.counts.failed ?? 0) +
                           (batchStatusData.counts.rejected ?? 0)}
                       </strong>
@@ -972,7 +972,7 @@ export function EventManager({
                       <span className="font-medium text-foreground">
                         {album.name}
                       </span>
-                      <span className="ml-2 font-mono text-xs text-muted-foreground tabular-nums">
+                      <span className="ml-2 text-xs text-muted-foreground tabular-nums">
                         ({album.photoCount}{" "}
                         {album.photoCount === 1 ? "foto" : "fotos"})
                       </span>
@@ -1028,7 +1028,7 @@ export function EventManager({
                     id="editPrice"
                     value={priceBrl}
                     onChange={(e) => setPriceBrl(e.target.value)}
-                    className="h-11 font-mono tabular-nums sm:h-10"
+                    className="h-11 tabular-nums sm:h-10"
                   />
                 </div>
               </div>

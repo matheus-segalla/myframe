@@ -137,13 +137,13 @@ export function AdminEventsPanel() {
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
                 <span>Fotógrafo: {ev.photographerName}</span>
-                <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                <span className="inline-flex items-center gap-1 tabular-nums">
                   <CalendarDays className="h-3.5 w-3.5" />
                   {new Date(ev.eventDate).toLocaleDateString("pt-BR", {
                     timeZone: "UTC",
                   })}
                 </span>
-                <span className="font-mono tabular-nums">
+                <span className="tabular-nums">
                   {ev.photosCount} {ev.photosCount === 1 ? "foto" : "fotos"}
                 </span>
               </div>
@@ -212,7 +212,7 @@ export function AdminEventsPanel() {
                   <td className="px-4 py-3 text-muted-foreground">
                     {ev.photographerName}
                   </td>
-                  <td className="px-4 py-3 font-mono text-foreground tabular-nums">
+                  <td className="px-4 py-3 text-foreground tabular-nums">
                     {ev.photosCount}
                   </td>
                   <td className="px-4 py-3">

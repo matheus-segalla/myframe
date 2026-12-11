@@ -115,11 +115,11 @@ export function AdminOrdersPanel() {
             </p>
           </div>
           <div className="shrink-0 space-y-0.5 sm:text-right">
-            <p className="font-mono font-semibold text-foreground tabular-nums">
+            <p className="font-semibold text-foreground tabular-nums">
               Total: {formatBrl(o.totalCents)} ({o.itemsCount}{" "}
               {o.itemsCount === 1 ? "foto" : "fotos"})
             </p>
-            <p className="font-mono text-muted-foreground tabular-nums">
+            <p className="text-muted-foreground tabular-nums">
               Plataforma: {formatBrl(o.platformFeeCents)} · Repasse:{" "}
               <span className="text-primary">
                 {formatBrl(o.photographerNetCents)}

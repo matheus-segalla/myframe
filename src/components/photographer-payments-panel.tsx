@@ -206,19 +206,19 @@ export function PhotographerPaymentsPanel({
               <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-background p-3.5 text-xs sm:grid-cols-3 sm:gap-2">
                 <div>
                   <p className="text-muted-foreground">Pedidos pagos</p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-foreground tabular-nums">
+                  <p className="mt-1 text-sm font-semibold text-foreground tabular-nums">
                     {data.summary.paidOrdersCount}
                   </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Bruto</p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-foreground tabular-nums">
+                  <p className="mt-1 text-sm font-semibold text-foreground tabular-nums">
                     {formatBrl(data.summary.grossCents)}
                   </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Líquido (pré-MP)</p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-primary tabular-nums">
+                  <p className="mt-1 text-sm font-semibold text-primary tabular-nums">
                     {formatBrl(data.summary.netCents)}
                   </p>
                 </div>
@@ -249,7 +249,7 @@ export function PhotographerPaymentsPanel({
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="font-mono font-semibold text-primary tabular-nums">
+                        <p className="font-semibold text-primary tabular-nums">
                           {formatBrl(o.photographerNetCents)}
                         </p>
                         <p className="text-[11px] text-muted-foreground">

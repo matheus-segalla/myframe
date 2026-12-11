@@ -53,23 +53,23 @@
 
 ## 3. Tipografia
 
-Sistema tipográfico triplo carregado via `next/font/google`:
+Sistema tipográfico dual carregado via `next/font/google`:
 
-- **Interface & Wordmark (`--font-sans` — `Inter`):** Controles, navegação, formulários, cards, tabelas e o wordmark geométrico `myframe` (`font-bold lowercase tracking-[-0.035em]`).
-- **Editorial / Display (`--font-serif` — `Gelasio`):** Títulos hero e chamadas editoriais de alto impacto.
-- **Técnica / Monoespaçada (`--font-mono` — `Source Code Pro`):** Códigos Pix Copia e Cola, IDs de pedido/foto, timestamps e valores financeiros tabulares.
+- **Interface, Marca e Títulos (`--font-sans` — `Inter`):** Wordmark geométrico `myframe` (`font-bold lowercase tracking-[-0.04em]`), títulos Hero e de página (`font-bold tracking-[-0.03em]`), controles, navegação, formulários, cards, tabelas, preços e métricas (usando `tabular-nums` nativo da `Inter`).
+- **Técnica / Monoespaçada (`--font-mono` — `Source Code Pro`):** Reservada exclusivamente para códigos copiáveis e dados literais — código Pix Copia e Cola, IDs/códigos de pedido (`#MF-...`), nomes de arquivo e blocos técnicos (`<code>`/`<pre>`).
 
 ### Escala Tipográfica
 
 | Nível | Classes Tailwind Recomendadas | Uso |
 |---|---|---|
-| **Hero Display** | `font-serif text-[32px] leading-[1.15] sm:text-[52px] tracking-[-0.025em] font-semibold` | Título principal da Home |
-| **Page Title** | `font-serif text-2xl sm:text-4xl font-semibold tracking-tight` | Cabeçalho de eventos e páginas públicas |
+| **Hero Display** | `font-sans text-[32px] leading-[1.12] sm:text-[52px] tracking-[-0.03em] font-bold` | Título principal da Home |
+| **Page Title** | `font-sans text-2xl sm:text-4xl font-bold tracking-[-0.025em]` | Cabeçalho de eventos e páginas públicas |
 | **Section Title** | `text-xl sm:text-2xl font-semibold tracking-tight` | Títulos de seção e cards principais |
 | **Card Title** | `text-base sm:text-lg font-semibold leading-snug` | Títulos de cards e modais |
 | **Body** | `text-sm leading-relaxed text-muted-foreground` | Textos corridos e descrições |
 | **Caption / Meta** | `text-xs text-muted-foreground` | Metadados, contadores, labels secundárias |
-| **Metric / Price** | `font-mono tabular-nums font-semibold` | Preços, totais, contagens e horários |
+| **Metric / Price** | `tabular-nums font-semibold` | Preços, totais, contagens e horários (em `Inter`) |
+| **Technical / Code** | `font-mono` | Código Pix Copia e Cola, IDs de pedido e `<code>`/`<pre>` |
 
 ---
 

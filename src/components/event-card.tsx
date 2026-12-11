@@ -56,7 +56,7 @@ export function FeaturedEventCard({ event }: { event: PublicEventSummary }) {
 
         {/* Selo de data editorial */}
         <div className="absolute left-4 top-4 flex flex-col items-center justify-center rounded-lg bg-[#09090b]/80 px-2.5 py-1.5 text-center text-white backdrop-blur-xs">
-          <span className="font-mono text-sm font-semibold leading-none tabular-nums">
+          <span className="text-sm font-semibold leading-none tabular-nums">
             {day}
           </span>
           <span className="mt-0.5 text-[10px] font-medium tracking-wider text-zinc-300">
@@ -66,7 +66,7 @@ export function FeaturedEventCard({ event }: { event: PublicEventSummary }) {
 
         {/* Contador de fotos */}
         <div className="absolute right-4 top-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#09090b]/80 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs font-mono tabular-nums">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#09090b]/80 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs tabular-nums">
             <Camera className="h-3.5 w-3.5 text-zinc-300" />
             {event.photoCount} {event.photoCount === 1 ? "foto" : "fotos"}
           </span>
@@ -86,7 +86,7 @@ export function FeaturedEventCard({ event }: { event: PublicEventSummary }) {
             </span>
           </div>
 
-          <h3 className="font-serif text-2xl font-semibold leading-snug tracking-tight text-foreground transition-colors duration-150 ease-out group-hover:text-primary sm:text-[28px]">
+          <h3 className="text-2xl font-bold leading-snug tracking-[-0.02em] text-foreground transition-colors duration-150 ease-out group-hover:text-primary sm:text-[28px]">
             {event.title}
           </h3>
 
@@ -119,7 +119,7 @@ export function FeaturedEventCard({ event }: { event: PublicEventSummary }) {
 
             <div className="text-right">
               <p className="text-[11px] text-muted-foreground">A partir de</p>
-              <p className="font-mono text-base font-semibold text-foreground tabular-nums">
+              <p className="text-base font-semibold text-foreground tabular-nums">
                 {formatBrl(event.defaultPhotoPriceCents)}
               </p>
             </div>
@@ -170,7 +170,7 @@ export function EventCard({
 
         {/* Selo de data editorial */}
         <div className="absolute left-3 top-3 flex flex-col items-center justify-center rounded-md bg-[#09090b]/80 px-2 py-1 text-center text-white backdrop-blur-xs">
-          <span className="font-mono text-xs font-semibold leading-none tabular-nums">
+          <span className="text-xs font-semibold leading-none tabular-nums">
             {day}
           </span>
           <span className="mt-0.5 text-[9px] font-medium tracking-wider text-zinc-300">
@@ -180,7 +180,7 @@ export function EventCard({
 
         {/* Quantidade de fotos */}
         <div className="absolute right-3 top-3">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#09090b]/80 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs font-mono tabular-nums">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#09090b]/80 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs tabular-nums">
             {event.photoCount} {event.photoCount === 1 ? "foto" : "fotos"}
           </span>
         </div>
@@ -216,7 +216,7 @@ export function EventCard({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            <span className="font-mono font-semibold text-primary tabular-nums">
+            <span className="font-semibold text-primary tabular-nums">
               {formatBrl(event.defaultPhotoPriceCents)}
             </span>
             <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-primary" />

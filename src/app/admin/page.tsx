@@ -30,7 +30,7 @@ export default async function AdminPage() {
               <ShieldCheck className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <span className="block font-serif text-lg font-semibold tracking-tight">
+              <span className="block text-lg font-bold tracking-tight">
                 MYFRAME Admin
               </span>
               <p className="truncate font-mono text-[11px] text-muted-foreground">
@@ -65,7 +65,7 @@ export default async function AdminPage() {
 
       <main className="mx-auto max-w-[1360px] space-y-6 px-4 py-8 sm:px-6">
         <div className="space-y-1">
-          <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
             Painel Administrativo
           </h1>
           <p className="text-sm text-muted-foreground">

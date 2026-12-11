@@ -79,7 +79,7 @@ export default async function HomePage({
                 Marketplace brasileiro de fotografia de eventos
               </div>
 
-              <h1 className="font-serif text-[34px] font-semibold leading-[1.12] tracking-[-0.025em] text-foreground sm:text-[52px]">
+              <h1 className="text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-foreground sm:text-[52px]">
                 Cada momento merece ser encontrado.
               </h1>
 
@@ -142,7 +142,7 @@ export default async function HomePage({
               {/* Métricas / Prova social sutil */}
               <div className="grid grid-cols-3 gap-4 border-t border-border pt-5 sm:max-w-lg">
                 <div>
-                  <p className="font-mono text-lg font-semibold text-foreground tabular-nums sm:text-xl">
+                  <p className="text-lg font-semibold text-foreground tabular-nums sm:text-xl">
                     {events.length}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -150,13 +150,13 @@ export default async function HomePage({
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-lg font-semibold text-foreground tabular-nums sm:text-xl">
+                  <p className="text-lg font-semibold text-foreground tabular-nums sm:text-xl">
                     {totalPhotos.toLocaleString("pt-BR")}
                   </p>
                   <p className="text-xs text-muted-foreground">Fotos em alta</p>
                 </div>
                 <div>
-                  <p className="font-mono text-lg font-semibold text-foreground tabular-nums sm:text-xl">
+                  <p className="text-lg font-semibold text-foreground tabular-nums sm:text-xl">
                     {distinctPhotographers}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -191,11 +191,11 @@ export default async function HomePage({
                         <p className="text-[11px] font-medium text-zinc-300">
                           {coverEvents[0].locationCity}/{coverEvents[0].locationState}
                         </p>
-                        <p className="truncate font-serif text-base font-semibold leading-tight">
+                        <p className="truncate text-base font-semibold leading-tight tracking-tight">
                           {coverEvents[0].title}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 font-mono text-[11px] font-medium backdrop-blur-xs tabular-nums">
+                      <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium backdrop-blur-xs tabular-nums">
                         {coverEvents[0].photoCount} fotos
                       </span>
                     </div>
@@ -231,7 +231,7 @@ export default async function HomePage({
                     <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <Camera className="h-5 w-5" />
                     </div>
-                    <h2 className="font-serif text-xl font-semibold text-foreground">
+                    <h2 className="text-xl font-semibold tracking-tight text-foreground">
                       Vitrine pronta para o próximo evento
                     </h2>
                     <p className="text-sm leading-relaxed text-muted-foreground">
@@ -264,7 +264,7 @@ export default async function HomePage({
       <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-[-0.025em] text-foreground sm:text-3xl">
               {q ? `Resultados para "${q}"` : "Galerias publicadas"}
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -316,7 +316,7 @@ export default async function HomePage({
         <section className="mt-16 border-t border-border pt-14 sm:mt-20 sm:pt-16">
           <div className="mb-8 max-w-2xl space-y-1.5">
             <Badge variant="secondary">Simples e direto</Badge>
-            <h2 className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-[-0.025em] text-foreground sm:text-3xl">
               Da linha de chegada à foto original em minutos.
             </h2>
           </div>
@@ -333,7 +333,7 @@ export default async function HomePage({
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
+                    <span className="text-xs font-semibold text-muted-foreground tabular-nums">
                       {item.step}
                     </span>
                   </div>
@@ -359,7 +359,7 @@ export default async function HomePage({
                 <Camera className="h-3.5 w-3.5 text-[#7c3aed]" />
                 Para Fotógrafos Profissionais
               </span>
-              <h2 className="font-serif text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
+              <h2 className="text-2xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-3xl lg:text-4xl">
                 Publique milhares de fotos sem travar o navegador.
               </h2>
               <p className="max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">

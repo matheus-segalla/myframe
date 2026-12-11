@@ -37,7 +37,7 @@ export default async function PainelEventoUploadPage({
             Voltar para {event.title}
           </Link>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
               Upload em Lote — {event.title}
             </h1>
             <Badge

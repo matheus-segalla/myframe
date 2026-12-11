@@ -55,7 +55,7 @@ export default async function PainelEventoDetailPage({
               Voltar para Gerenciamento de Eventos
             </Link>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
                 {event.title}
               </h1>
               <Badge
@@ -81,17 +81,17 @@ export default async function PainelEventoDetailPage({
             </div>
             <p className="text-xs text-muted-foreground sm:text-sm">
               {event.locationCity}/{event.locationState} ·{" "}
-              <span className="font-mono tabular-nums">
+              <span className="tabular-nums">
                 {new Date(event.eventDate).toLocaleDateString("pt-BR", {
                   timeZone: "UTC",
                 })}
               </span>{" "}
               ·{" "}
-              <span className="font-mono tabular-nums">
+              <span className="tabular-nums">
                 {event._count.photos} fotos
               </span>{" "}
               · Retenção até{" "}
-              <span className="font-mono tabular-nums">
+              <span className="tabular-nums">
                 {new Date(event.expiresAt).toLocaleDateString("pt-BR")}
               </span>
             </p>

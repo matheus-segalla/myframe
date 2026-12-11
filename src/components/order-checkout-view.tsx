@@ -313,11 +313,11 @@ export function OrderCheckoutView({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
               <span>Pedido</span>
-              <span className="font-mono tabular-nums text-foreground">
+              <span className="tabular-nums text-foreground">
                 {data.orderCode}
               </span>
             </CardTitle>
-            <span className="font-mono text-lg font-semibold text-primary tabular-nums sm:text-xl">
+            <span className="text-lg font-semibold text-primary tabular-nums sm:text-xl">
               {formatBrl(data.totalCents)}
             </span>
           </div>
@@ -403,7 +403,7 @@ export function OrderCheckoutView({
                     <span className="font-medium text-foreground">
                       Fotos incluídas no pedido
                     </span>
-                    <span className="font-mono text-muted-foreground tabular-nums">
+                    <span className="text-muted-foreground tabular-nums">
                       {data.items.length}{" "}
                       {data.items.length === 1 ? "item" : "itens"}
                     </span>
@@ -431,7 +431,7 @@ export function OrderCheckoutView({
                             {item.filename}
                           </p>
                         </div>
-                        <span className="shrink-0 font-mono font-semibold text-foreground tabular-nums">
+                        <span className="shrink-0 font-semibold text-foreground tabular-nums">
                           {formatBrl(item.unitPriceCents)}
                         </span>
                       </div>
@@ -481,7 +481,7 @@ export function OrderCheckoutView({
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-foreground/85">
                     Suas{" "}
-                    <strong className="font-mono tabular-nums">
+                    <strong className="tabular-nums">
                       {data.items.length}
                     </strong>{" "}
                     {data.items.length === 1
@@ -530,7 +530,7 @@ export function OrderCheckoutView({
                           <p className="truncate font-medium text-foreground">
                             {item.filename}
                           </p>
-                          <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                          <p className="text-[11px] text-muted-foreground tabular-nums">
                             {formatBrl(item.unitPriceCents)} ·{" "}
                             {item.grantRevoked
                               ? "Download revogado"

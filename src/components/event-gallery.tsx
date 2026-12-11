@@ -141,7 +141,7 @@ function GalleryPhotoCard({
       </button>
 
       {/* Metadado discreto sobre o canto inferior esquerdo (sem barra fixa) */}
-      <div className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-md bg-black/65 px-2 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-[2px] tabular-nums">
+      <div className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-md bg-black/65 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-[2px] tabular-nums">
         <span>{formatBrl(photo.priceCents)}</span>
         {photo.capturedAt && (
           <span className="hidden text-white/75 sm:inline">
@@ -458,7 +458,7 @@ export function EventGallery({ event }: EventGalleryProps) {
                   key={b.id}
                   type="button"
                   onClick={() => setSelectedTimeBucket(b.id)}
-                  className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3 py-1 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ease-out cursor-pointer ${
+                  className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3 py-1 text-[11px] font-medium tabular-nums transition-colors duration-150 ease-out cursor-pointer ${
                     selectedTimeBucket === b.id
                       ? "border-primary bg-primary/15 text-primary"
                       : "border-border bg-card text-muted-foreground hover:text-foreground"
@@ -674,14 +674,14 @@ export function EventGallery({ event }: EventGalleryProps) {
         <div className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 rounded-xl border border-border bg-card/95 px-3.5 py-2.5 text-foreground backdrop-blur-sm sm:px-4 sm:py-3">
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex min-w-0 items-center gap-2.5 text-sm">
-              <span className="inline-flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-full bg-primary px-2 font-mono text-xs font-semibold text-primary-foreground tabular-nums">
+              <span className="inline-flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground tabular-nums">
                 {cartList.length}
               </span>
               <span className="truncate whitespace-nowrap text-xs sm:text-sm">
                 <span className="hidden text-muted-foreground sm:inline">
                   {cartList.length === 1 ? "foto" : "fotos"} ·{" "}
                 </span>
-                <strong className="font-mono font-semibold text-primary tabular-nums">
+                <strong className="font-semibold text-primary tabular-nums">
                   {formatBrl(cartTotalCents)}
                 </strong>
               </span>
@@ -735,7 +735,7 @@ export function EventGallery({ event }: EventGalleryProps) {
                     />
                   )}
                   <div className="min-w-0">
-                    <p className="font-mono font-semibold text-foreground tabular-nums">
+                    <p className="font-semibold text-foreground tabular-nums">
                       {formatBrl(item.priceCents)}
                     </p>
                     <p className="text-xs text-muted-foreground">
@@ -759,7 +759,7 @@ export function EventGallery({ event }: EventGalleryProps) {
           <div className="mt-6 space-y-4 border-t border-border pt-4">
             <div className="flex items-center justify-between text-base font-semibold">
               <span>Total</span>
-              <span className="font-mono text-primary tabular-nums">
+              <span className="text-primary tabular-nums">
                 {formatBrl(cartTotalCents)}
               </span>
             </div>

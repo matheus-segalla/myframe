@@ -128,7 +128,7 @@ export function AdminPhotographersPanel() {
                 {p.user.name} ·{" "}
                 <span className="font-mono">{p.user.email}</span> ·{" "}
                 {p.city || "-"}/{p.state || "-"} · Comissão:{" "}
-                <span className="font-mono text-foreground tabular-nums">
+                <span className="text-foreground tabular-nums">
                   {(p.commissionRateBps / 100).toFixed(2)}%
                 </span>
               </p>

@@ -60,7 +60,7 @@ export function PrivateEventGate({
             <div className="mb-2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-warning-border bg-warning-subtle text-warning">
               <Lock className="h-5 w-5" />
             </div>
-            <CardTitle className="font-serif text-xl sm:text-2xl">
+            <CardTitle className="text-xl font-semibold tracking-tight sm:text-2xl">
               {eventTitle}
             </CardTitle>
             <CardDescription>
