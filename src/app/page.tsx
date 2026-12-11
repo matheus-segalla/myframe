@@ -4,11 +4,17 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  CloudUpload,
+  Download,
   Images,
   ScanFace,
+  Search,
   ShieldCheck,
+  ShoppingCart,
   Timer,
+  Wallet,
   Zap,
+  ZoomIn,
 } from "lucide-react";
 import { EventCard } from "@/components/event-card";
 import { HeroFaceSearchTrigger } from "@/components/hero-face-search-trigger";
@@ -18,7 +24,6 @@ import {
 } from "@/components/hero-search-bar";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   listPublishedEventLocations,
@@ -26,21 +31,6 @@ import {
 } from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
-
-const HERO_DIFFERENTIALS = [
-  {
-    icon: Zap,
-    label: "Pix instantâneo com liberação automática",
-  },
-  {
-    icon: Camera,
-    label: "Originais em alta sem marca d'água",
-  },
-  {
-    icon: ShieldCheck,
-    label: "Conformidade LGPD",
-  },
-];
 
 const EDITORIAL_FALLBACK_EVENTS = [
   {
@@ -72,27 +62,30 @@ const EDITORIAL_FALLBACK_EVENTS = [
   },
 ];
 
-const HOW_IT_WORKS = [
+const PHOTOGRAPHER_FEATURES = [
   {
-    step: "01",
+    icon: CloudUpload,
+    title: "Upload ultra-rápido em lote",
+    description:
+      "Envie milhares de fotos em minutos com retomada automática em caso de queda de sinal. Sem congelar a aba.",
+  },
+  {
     icon: ScanFace,
-    title: "Encontre suas fotos em segundos",
+    title: "Busca facial integrada por evento",
     description:
-      "Busque pelo nome do evento, filtre por subálbum ou horário exato da passagem — ou use a busca por selfie quando disponível.",
+      "Atletas encontram todas as próprias fotos em segundos enviando uma selfie, acelerando a conversão das galerias.",
   },
   {
-    step: "02",
-    icon: Images,
-    title: "Escolha sem cadastro obrigatório",
+    icon: ShieldCheck,
+    title: "Marca d'água inteligente em lote",
     description:
-      "Compare as prévias em tela cheia no Photo Viewer, monte seu carrinho em qualquer celular e pague apenas pelas fotos que amar.",
+      "Aplicação automática e segura nas prévias, com liberação imediata do arquivo original em alta logo após o Pix.",
   },
   {
-    step: "03",
-    icon: Zap,
-    title: "Pix instantâneo e download imediato",
+    icon: Wallet,
+    title: "Taxas transparentes e repasse ágil",
     description:
-      "Confirmou o Pix, os arquivos originais em alta resolução e sem marca d'água são liberados na hora, com acesso garantido.",
+      "Acompanhe suas vendas em tempo real e receba direto na sua conta, sem burocracia.",
   },
 ];
 
@@ -150,7 +143,7 @@ export default async function HomePage({
       <section className="relative overflow-x-clip border-b border-border bg-card">
         <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
-            {/* Coluna Esquerda: Título, Subtítulo, Busca simples por nome do evento e Diferenciais */}
+            {/* Coluna Esquerda: Título, Subtítulo, Busca + Botão de Selfie na mesma largura */}
             <div className="space-y-6 lg:col-span-6">
               <div className="space-y-3.5">
                 <h1 className="text-[34px] font-bold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-[48px] lg:text-[52px]">
@@ -164,7 +157,7 @@ export default async function HomePage({
                 </p>
               </div>
 
-              {/* Barra de busca elevada — busca apenas pelo nome do evento */}
+              {/* Barra de busca elevada + Botão de selfie alinhados na mesma largura */}
               <div className="space-y-3">
                 <HeroSearchBar
                   defaultQuery={q ?? ""}
@@ -176,22 +169,6 @@ export default async function HomePage({
                   availableCities={filtersMeta.cities}
                   datesByCity={filtersMeta.datesByCity}
                 />
-              </div>
-
-              {/* Barra horizontal discreta com os 3 diferenciais */}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
-                {HERO_DIFFERENTIALS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <span
-                      key={item.label}
-                      className="inline-flex items-center gap-1.5"
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-[#5844ED] dark:text-[#8B5CF6]" />
-                      <span>{item.label}</span>
-                    </span>
-                  );
-                })}
               </div>
             </div>
 
@@ -377,88 +354,340 @@ export default async function HomePage({
           </div>
         )}
 
-        {/* Como Funciona (Ritmo Editorial 01 / 02 / 03) */}
+        {/* Como Funciona — 3 Etapas Visuais com Mini-UI */}
         <section className="mt-16 border-t border-border pt-14 sm:mt-20 sm:pt-16">
           <div className="mb-8 max-w-2xl space-y-1.5">
-            <Badge variant="secondary">Simples e direto</Badge>
             <h2 className="text-2xl font-bold tracking-[-0.025em] text-foreground sm:text-3xl">
               Da linha de chegada à foto original em minutos.
             </h2>
+            <p className="text-sm text-muted-foreground sm:text-base">
+              Sem cadastro obrigatório e sem complicação. Seu momento eterno em
+              3 etapas simples:
+            </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
-            {HOW_IT_WORKS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.step}
-                  className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-6"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="text-xs font-semibold text-muted-foreground tabular-nums">
-                      {item.step}
+          <div className="grid gap-6 md:grid-cols-3">
+            {/* Passo 01 */}
+            <div className="flex flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-6">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center rounded-full border border-[#5844ED]/20 bg-[#5844ED]/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-[#5844ED] dark:text-[#a78bfa]">
+                    PASSO 01
+                  </span>
+                  <span className="text-base font-bold text-foreground tabular-nums">
+                    01
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-bold tracking-tight text-foreground">
+                    Encontre suas fotos em segundos
+                  </h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Busque pelo evento, filtre por horário aproximado, álbum ou
+                    use o reconhecimento facial por selfie.
+                  </p>
+                </div>
+              </div>
+
+              {/* Mini-UI Passo 01 */}
+              <div className="space-y-2.5 rounded-xl border border-border bg-background p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground">
+                    <Search className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">
+                      Maratona de SP • São Paulo
                     </span>
                   </div>
-                  <div className="space-y-1.5">
-                    <h3 className="text-base font-semibold text-foreground">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {item.description}
-                    </p>
+                  <div className="relative h-8 w-8 shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/hero/running-marathon.jpg"
+                      alt="Selfie de busca"
+                      className="h-8 w-8 rounded-lg border border-[#5844ED]/40 object-cover"
+                    />
+                    <span className="absolute -bottom-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#5844ED] text-white">
+                      <ScanFace className="h-2.5 w-2.5" />
+                    </span>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </section>
 
-        {/* Chamada para Fotógrafos — Superfície Deep Zinc (#09090b) para contraste editorial */}
-        <section className="mt-16 overflow-hidden rounded-2xl border border-zinc-800 bg-[#09090b] p-6 text-[#fafafa] sm:mt-20 sm:p-10 lg:p-12">
-          <div className="grid items-center gap-8 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs font-medium text-zinc-200">
-                <Camera className="h-3.5 w-3.5 text-[#7c3aed]" />
-                Para Fotógrafos Profissionais
-              </span>
-              <h2 className="text-2xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-3xl lg:text-4xl">
-                Publique milhares de fotos sem travar o navegador.
-              </h2>
-              <p className="max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Upload em lote com retomada automática, marca d&apos;água
-                queimada nos pixels, checkout mobile ultra-rápido e repasse
-                direto via Pix Split.
-              </p>
+                <div className="inline-flex items-center gap-1.5 rounded-md bg-[#5844ED]/10 px-2 py-1 text-[11px] font-medium text-[#5844ED] dark:text-[#a78bfa]">
+                  <ScanFace className="h-3 w-3" />
+                  <span>Reconhecimento facial ativo</span>
+                </div>
 
-              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-xs text-zinc-300">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                  Originais protegidos em cofre privado
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                  Busca por selfie opcional por evento
-                </span>
+                <div className="relative grid grid-cols-3 gap-1.5">
+                  {[
+                    "/hero/running-marathon.jpg",
+                    "/hero/cycling-peloton.jpg",
+                    "/hero/triathlon-finish.jpg",
+                  ].map((src, idx) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={src}
+                      src={src}
+                      alt={`Resultado ${idx + 1}`}
+                      className="aspect-[4/5] w-full rounded-lg border border-border object-cover"
+                    />
+                  ))}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-1.5 flex justify-center">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 shadow-sm tabular-nums dark:border-emerald-900 dark:bg-zinc-900/95 dark:text-emerald-300">
+                      <CheckCircle2 className="h-3 w-3" />
+                      14 fotos encontradas
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
-              <Link
-                href="/cadastro-fotografo"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#5844ed] px-6 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#7c3aed] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d5bf5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-              >
-                Cadastrar como fotógrafo
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/fotografo"
-                className="inline-flex h-12 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 px-5 text-sm font-medium text-zinc-100 transition-colors duration-150 ease-out hover:border-zinc-600 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-              >
-                Acessar painel
-              </Link>
+            {/* Passo 02 */}
+            <div className="flex flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-6">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center rounded-full border border-[#5844ED]/20 bg-[#5844ED]/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-[#5844ED] dark:text-[#a78bfa]">
+                    PASSO 02
+                  </span>
+                  <span className="text-base font-bold text-foreground tabular-nums">
+                    02
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-bold tracking-tight text-foreground">
+                    Escolha sem cadastro obrigatório
+                  </h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Compare as prévias em tela cheia no Photo Viewer, adicione
+                    ao carrinho em 1 clique e pague apenas pelas fotos que amar.
+                  </p>
+                </div>
+              </div>
+
+              {/* Mini-UI Passo 02 */}
+              <div className="relative overflow-hidden rounded-xl border border-border bg-background">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/hero/cycling-peloton.jpg"
+                  alt="Visualização no Photo Viewer"
+                  className="aspect-[16/11] w-full object-cover"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
+
+                <div className="absolute left-2.5 right-2.5 top-2.5 flex items-center justify-between gap-2 text-[11px] font-medium">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-zinc-900 shadow-xs">
+                    <ZoomIn className="h-3 w-3" />
+                    Zoom 100%
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-zinc-900 shadow-xs">
+                    <Images className="h-3 w-3" />
+                    Comparar prévias
+                  </span>
+                </div>
+
+                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-col items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-zinc-900 shadow-md tabular-nums">
+                    <ShoppingCart className="h-3.5 w-3.5 text-[#5844ED]" />
+                    Adicionar ao carrinho (R$ 24,90)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#09090b]/85 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs tabular-nums">
+                    Carrinho: 2 fotos • R$ 49,80
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Passo 03 */}
+            <div className="flex flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-6">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center rounded-full border border-[#5844ED]/20 bg-[#5844ED]/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-[#5844ED] dark:text-[#a78bfa]">
+                    PASSO 03
+                  </span>
+                  <span className="text-base font-bold text-foreground tabular-nums">
+                    03
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-bold tracking-tight text-foreground">
+                    Pix instantâneo e download na hora
+                  </h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Confirmou o Pix, os arquivos originais em alta resolução
+                    (4K) e sem marca d&apos;água são liberados na hora, direto
+                    no celular.
+                  </p>
+                </div>
+              </div>
+
+              {/* Mini-UI Passo 03 */}
+              <div className="space-y-2.5 rounded-xl border border-border bg-background p-3.5">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-xs font-semibold text-foreground tabular-nums">
+                  <span className="inline-flex items-center gap-2">
+                    <Zap className="h-3.5 w-3.5 text-[#5844ED]" />
+                    Pagamento Pix Aprovado • R$ 49,80
+                  </span>
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                </div>
+
+                <div className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#5844ED] px-3 text-xs font-semibold text-white">
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Baixar Original (Alta Resolução • 4K)</span>
+                </div>
+
+                <div className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-[11px] text-muted-foreground tabular-nums">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <span>2 fotos sem marca d&apos;água • Prontas (14,2 MB)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Para Fotógrafos Profissionais — 2 Colunas Editorial com Mockup do Painel */}
+        <section className="mt-16 overflow-hidden rounded-3xl border border-border bg-card p-6 sm:mt-20 sm:p-10 lg:p-12">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Coluna Esquerda: Proposta + 4 Diferenciais + CTAs */}
+            <div className="space-y-6 lg:col-span-6">
+              <div className="space-y-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5844ED]/25 bg-[#5844ED]/8 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#5844ED] uppercase dark:text-[#a78bfa]">
+                  <Camera className="h-3.5 w-3.5" />
+                  Para Fotógrafos Profissionais
+                </span>
+                <h2 className="text-2xl font-bold leading-tight tracking-[-0.025em] text-foreground sm:text-3xl lg:text-4xl">
+                  Publique milhares de fotos sem travar o navegador.
+                </h2>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  A plataforma feita de fotógrafo para fotógrafo. Suba eventos
+                  inteiros de uma vez, venda via Pix e receba direto na conta.
+                </p>
+              </div>
+
+              <ul className="space-y-4">
+                {PHOTOGRAPHER_FEATURES.map((feat) => {
+                  const Icon = feat.icon;
+                  return (
+                    <li key={feat.title} className="flex items-start gap-3">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5844ED]/20 bg-[#5844ED]/8 text-[#5844ED] dark:text-[#a78bfa]">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <div className="space-y-0.5">
+                        <p className="text-sm font-semibold text-foreground">
+                          {feat.title}
+                        </p>
+                        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                          {feat.description}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row">
+                <Link
+                  href="/cadastro-fotografo"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#5844ED] px-6 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5844ED] focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                >
+                  Cadastrar como fotógrafo
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/fotografo"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                >
+                  Acessar painel
+                </Link>
+              </div>
+            </div>
+
+            {/* Coluna Direita: Mockup Visual do Painel do Fotógrafo */}
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl border border-border bg-background p-4 shadow-xl shadow-zinc-900/5 dark:shadow-black/30 sm:p-5">
+                {/* Barra superior do mockup */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                  <p className="text-xs font-semibold text-foreground sm:text-sm">
+                    Painel do Fotógrafo • Marcos Silva
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      Conectado
+                    </span>
+                    <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-semibold text-foreground tabular-nums">
+                      Vendas hoje: R$ 1.480,00
+                    </span>
+                  </div>
+                </div>
+
+                {/* Progresso de Upload em Lote */}
+                <div className="mt-3.5 space-y-2.5 rounded-xl border border-border bg-card p-3.5">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5844ED] text-white">
+                      <CloudUpload className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-foreground sm:text-sm">
+                        Enviando: Meia Maratona de SP (4.250 fotos)
+                      </p>
+                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-secondary">
+                        <div className="h-full w-[84%] rounded-full bg-[#5844ED]" />
+                      </div>
+                      <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">
+                        84% • 3.570 de 4.250 enviadas
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium tabular-nums">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                      <Zap className="h-3 w-3" />
+                      12,4 MB/s
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      Retomada automática ativa
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-muted-foreground">
+                      0 falhas
+                    </span>
+                  </div>
+                </div>
+
+                {/* Grade de prévias */}
+                <div className="relative mt-3.5 grid grid-cols-3 gap-2">
+                  {[
+                    {
+                      src: "/hero/running-marathon.jpg",
+                      tag: "[myframe preview]",
+                    },
+                    {
+                      src: "/hero/cycling-peloton.jpg",
+                      tag: "Ciclismo",
+                    },
+                    {
+                      src: "/hero/triathlon-finish.jpg",
+                      tag: "Triathlon",
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.src}
+                      className="relative overflow-hidden rounded-xl border border-border bg-muted"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.src}
+                        alt={item.tag}
+                        className="aspect-[4/3] w-full object-cover"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+                        {item.tag}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-3 flex items-center justify-center rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground tabular-nums">
+                  1.240 fotos indexadas • 42 vendas realizadas
+                </div>
+              </div>
             </div>
           </div>
         </section>

@@ -132,19 +132,16 @@ export function HeroFaceSearchTrigger({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="w-full max-w-xl">
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#5844ED]/30 bg-[#5844ED]/8 px-4 text-sm font-semibold text-[#5844ED] transition-colors duration-150 ease-out hover:border-[#5844ED]/50 hover:bg-[#5844ED]/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5844ED] focus-visible:ring-offset-2 focus-visible:ring-offset-card dark:text-[#a78bfa]"
+          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5844ED]/30 bg-[#5844ED]/8 px-5 text-sm font-semibold text-[#5844ED] transition-colors duration-150 ease-out hover:border-[#5844ED]/50 hover:bg-[#5844ED]/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5844ED] focus-visible:ring-offset-2 focus-visible:ring-offset-card dark:text-[#a78bfa]"
         >
           <ScanFace className="h-4 w-4 shrink-0" />
           <span>Encontrar fotos com sua selfie</span>
           <ArrowRight className="h-3.5 w-3.5 shrink-0" />
         </button>
-        <span className="text-xs text-muted-foreground">
-          Pré-filtro obrigatório por modalidade, cidade e data
-        </span>
       </div>
 
       <Modal
