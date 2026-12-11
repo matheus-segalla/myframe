@@ -41,7 +41,7 @@ export default async function EventosDiscoveryPage({
   const hasFilters = Boolean(q || modality || city || date);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <PublicHeader activeRoute="events" />
 
       <main className="mx-auto w-full max-w-[1360px] flex-1 space-y-5 px-4 py-6 sm:px-6 sm:py-8">
@@ -52,6 +52,7 @@ export default async function EventosDiscoveryPage({
           </h1>
 
           <form
+            key={`${q ?? ""}|${modality ?? ""}|${city ?? ""}|${date ?? ""}`}
             action="/eventos"
             method="GET"
             className="flex flex-col gap-2.5 lg:flex-row lg:items-center"
@@ -122,7 +123,7 @@ export default async function EventosDiscoveryPage({
               <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
                 <Button
                   type="submit"
-                  className="h-11 flex-1 rounded-xl bg-[#5844ED] px-5 text-white hover:bg-[#7C3AED] sm:flex-none"
+                  className="h-11 flex-1 rounded-xl bg-primary px-5 text-primary-foreground hover:bg-brand-accent sm:flex-none"
                 >
                   Buscar
                 </Button>

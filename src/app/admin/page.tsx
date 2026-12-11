@@ -4,7 +4,9 @@ import { AdminEventsPanel } from "@/components/admin-events-panel";
 import { AdminOrdersPanel } from "@/components/admin-orders-panel";
 import { AdminPhotographersPanel } from "@/components/admin-photographers-panel";
 import { AdminTakedownsPanel } from "@/components/admin-takedowns-panel";
+import { BrandLogo } from "@/components/brand-logo";
 import { SignOutButton } from "@/components/sign-out-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Card,
   CardContent,
@@ -22,16 +24,18 @@ export default async function AdminPage() {
   const settings = await getPlatformSettings();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-card">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <ShieldCheck className="h-4 w-4" />
-            </span>
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href="/admin" className="shrink-0">
+              <BrandLogo variant="compact" />
+            </Link>
+            <span className="h-5 w-px bg-border" aria-hidden="true" />
             <div className="min-w-0">
-              <span className="block text-lg font-bold tracking-tight">
-                MYFRAME Admin
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold tracking-tight">
+                <ShieldCheck className="h-4 w-4 text-primary" />
+                Admin
               </span>
               <p className="truncate font-mono text-[11px] text-muted-foreground">
                 {session.user.email}
@@ -58,6 +62,7 @@ export default async function AdminPage() {
             >
               Painel Fotógrafo
             </Link>
+            <ThemeToggle />
             <SignOutButton />
           </div>
         </div>

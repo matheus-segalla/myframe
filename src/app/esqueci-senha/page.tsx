@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -46,27 +48,33 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-10">
+      <div className="flex items-center justify-between">
+        <Link href="/" className="transition-opacity hover:opacity-85">
+          <BrandLogo variant="horizontal" />
+        </Link>
+        <ThemeToggle />
+      </div>
+
       <Card className="w-full">
         <CardHeader>
           <CardTitle>Recuperar senha</CardTitle>
           <CardDescription>
-            Em ambiente local (<code>EMAIL_PROVIDER=&quot;console&quot;</code>), o link
-            de redefinição aparece no terminal onde o <code>npm run dev</code> está
-            rodando.
+            Informe o e-mail cadastrado na sua conta para receber o link de
+            redefinição de senha.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {submitted ? (
             <div className="space-y-4">
-              <p className="rounded-md bg-emerald-50 p-4 text-sm text-emerald-800">
-                Se o e-mail existir em nossa base, geramos o link de redefinição.
-                Confira o terminal do servidor (<code>npm run dev</code>) para copiar
-                o link.
+              <p className="rounded-lg border border-success-border bg-success-subtle p-4 text-sm text-success">
+                Se o e-mail existir em nossa base, enviamos as instruções para
+                redefinir sua senha. Verifique sua caixa de entrada e a pasta de
+                spam.
               </p>
               <Link
                 href="/login"
-                className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+                className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-brand-accent"
               >
                 Voltar para o Login
               </Link>
@@ -86,12 +94,17 @@ export default function ForgotPasswordPage() {
               </div>
 
               {error && (
-                <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+                <p className="rounded-lg border border-error-border bg-error-subtle p-3.5 text-sm text-error">
                   {error}
                 </p>
               )}
 
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={loading}
+              >
                 {loading ? "Enviando..." : "Enviar link de recuperação"}
               </Button>
             </form>

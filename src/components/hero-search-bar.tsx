@@ -77,7 +77,7 @@ export function HeroSearchBar({
         onSubmit={handleSubmit}
         role="search"
         aria-label="Buscar evento pelo nome"
-        className="flex flex-col gap-1.5 rounded-2xl border border-zinc-200 bg-card p-1.5 shadow-xl shadow-zinc-900/5 transition-all duration-150 ease-out focus-within:border-[#5844ED] focus-within:ring-2 focus-within:ring-[#5844ED]/15 dark:border-zinc-800 dark:shadow-black/30 sm:flex-row sm:items-center sm:gap-2"
+        className="flex flex-col gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-xl shadow-zinc-900/5 transition-all duration-150 ease-out focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/20 dark:shadow-black/30 sm:flex-row sm:items-center sm:gap-2"
       >
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -109,7 +109,7 @@ export function HeroSearchBar({
 
         <button
           type="submit"
-          className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#5844ED] px-5 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5844ED] focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+          className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-brand-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         >
           Encontrar fotos
           <ArrowRight className="h-4 w-4" />

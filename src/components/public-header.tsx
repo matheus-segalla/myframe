@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminGlobalBanner } from "@/components/admin-global-banner";
 import { BrandLogo } from "@/components/brand-logo";
+import { PublicMobileMenu } from "@/components/public-mobile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserAccountMenu } from "@/components/user-account-menu";
 
@@ -13,7 +14,7 @@ export function PublicHeader({
     <>
       <AdminGlobalBanner />
       <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
+        <div className="mx-auto flex h-[60px] max-w-[1360px] items-center justify-between gap-2 px-3 sm:h-[64px] sm:gap-4 sm:px-6">
           <Link
             href="/"
             className="flex shrink-0 items-center rounded-md text-foreground transition-opacity duration-150 hover:opacity-85"
@@ -50,6 +51,7 @@ export function PublicHeader({
             </Link>
             <ThemeToggle />
             <UserAccountMenu variant="public" />
+            <PublicMobileMenu activeRoute={activeRoute} />
           </nav>
         </div>
       </header>

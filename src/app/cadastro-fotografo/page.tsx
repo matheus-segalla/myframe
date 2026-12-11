@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,12 +14,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BRAZIL_STATES, getCitiesForState } from "@/lib/event-constants";
 
 export default function RegisterPhotographerPage() {
   const [name, setName] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [city, setCity] = useState("");
   const [state, setState] = useState("");
+  const [city, setCity] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -61,7 +64,14 @@ export default function RegisterPhotographerPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg items-center px-4 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-6 px-4 py-10">
+      <div className="flex items-center justify-between">
+        <Link href="/" className="transition-opacity hover:opacity-85">
+          <BrandLogo variant="horizontal" />
+        </Link>
+        <ThemeToggle />
+      </div>
+
       <Card className="w-full">
         <CardHeader>
           <CardTitle>Cadastro de Fotógrafo</CardTitle>
@@ -73,14 +83,14 @@ export default function RegisterPhotographerPage() {
         <CardContent>
           {success ? (
             <div className="space-y-4">
-              <p className="rounded-md bg-emerald-50 p-4 text-sm text-emerald-800">
+              <p className="rounded-lg border border-success-border bg-success-subtle p-4 text-sm text-success">
                 Cadastro realizado com sucesso! Sua conta está com status{" "}
-                <strong>aguardando aprovação</strong>. Você já pode fazer login para
-                acompanhar o status.
+                <strong>aguardando aprovação</strong>. Você já pode fazer login
+                para acompanhar o status.
               </p>
               <Link
                 href="/login"
-                className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+                className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-brand-accent"
               >
                 Ir para o Login
               </Link>
@@ -109,27 +119,46 @@ export default function RegisterPhotographerPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2 space-y-2">
-                  <Label htmlFor="city">Cidade</Label>
-                  <Input
-                    id="city"
-                    required
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="Campinas"
-                  />
-                </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-2">
                   <Label htmlFor="state">UF</Label>
-                  <Input
+                  <select
                     id="state"
                     required
-                    maxLength={2}
                     value={state}
-                    onChange={(e) => setState(e.target.value.toUpperCase())}
-                    placeholder="SP"
-                  />
+                    onChange={(e) => {
+                      setState(e.target.value);
+                      setCity("");
+                    }}
+                    className="flex h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 sm:h-10"
+                  >
+                    <option value="">UF...</option>
+                    {BRAZIL_STATES.map((st) => (
+                      <option key={st.uf} value={st.uf}>
+                        {st.uf} — {st.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label htmlFor="city">Cidade</Label>
+                  <select
+                    id="city"
+                    required
+                    disabled={!state}
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="flex h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10"
+                  >
+                    <option value="">
+                      {state ? "Selecione a cidade..." : "Selecione a UF primeiro"}
+                    </option>
+                    {getCitiesForState(state).map((cityName) => (
+                      <option key={cityName} value={cityName}>
+                        {cityName}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -158,27 +187,32 @@ export default function RegisterPhotographerPage() {
                 />
               </div>
 
-              <label className="flex items-start gap-2 text-xs text-muted-foreground">
+              <label className="flex cursor-pointer items-start gap-2.5 text-xs text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={acceptedTerms}
                   onChange={(e) => setAcceptedTerms(e.target.checked)}
-                  className="mt-0.5"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
                   required
                 />
-                <span>
-                  Declaro que li e aceito os Termos de Uso do Fotógrafo (versão
-                  configurável de rascunho sujeita à validação jurídica pré-Go-Live).
+                <span className="leading-relaxed">
+                  Declaro que li e aceito os Termos de Uso do Fotógrafo e a
+                  Política de Privacidade da plataforma MyFrame.
                 </span>
               </label>
 
               {error && (
-                <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+                <p className="rounded-lg border border-error-border bg-error-subtle p-3.5 text-sm text-error">
                   {error}
                 </p>
               )}
 
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={loading}
+              >
                 {loading ? "Cadastrando..." : "Criar conta de fotógrafo"}
               </Button>
             </form>

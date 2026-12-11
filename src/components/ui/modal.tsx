@@ -71,7 +71,7 @@ export function Modal({
           "flex flex-col bg-card text-card-foreground border border-border transition-transform duration-200 ease-out",
           variant === "drawer"
             ? "h-full w-full max-w-md border-y-0 border-r-0"
-            : "max-h-[90vh] w-full max-w-lg overflow-hidden rounded-xl",
+            : "max-h-[90dvh] w-full max-w-lg overflow-hidden rounded-xl",
           className,
         )}
       >

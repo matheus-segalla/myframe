@@ -207,10 +207,13 @@ export function EventGallery({ event }: EventGalleryProps) {
     if (event.allowFaceSearch === false) return;
     const url = new URL(window.location.href);
     if (url.searchParams.get("selfie") === "1") {
-      setFaceModalOpen(true);
       url.searchParams.delete("selfie");
       const nextUrl = `${url.pathname}${url.search}${url.hash}`;
       window.history.replaceState(null, "", nextUrl);
+      const frame = window.requestAnimationFrame(() => {
+        setFaceModalOpen(true);
+      });
+      return () => window.cancelAnimationFrame(frame);
     }
   }, [event.allowFaceSearch]);
 
@@ -385,7 +388,7 @@ export function EventGallery({ event }: EventGalleryProps) {
                   className={
                     faceFilter
                       ? "h-11 w-full gap-2 sm:w-auto"
-                      : "h-11 w-full gap-2 bg-[#5844ED] text-white hover:bg-[#7C3AED] sm:w-auto"
+                      : "h-11 w-full gap-2 bg-primary text-primary-foreground hover:bg-brand-accent sm:w-auto"
                   }
                 >
                   <ScanFace className="h-4 w-4 shrink-0" />
@@ -513,7 +516,7 @@ export function EventGallery({ event }: EventGalleryProps) {
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {Array.from({ length: 10 }).map((_, idx) => (
               <Skeleton
-                key={idx}
+                key={`gallery-skeleton-${idx}`}
                 className="aspect-[4/3] w-full rounded-lg"
               />
             ))}
@@ -622,7 +625,7 @@ export function EventGallery({ event }: EventGalleryProps) {
           <div className="grid grid-cols-2 gap-2.5 pt-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {Array.from({ length: columns }).map((_, idx) => (
               <Skeleton
-                key={idx}
+                key={`nextpage-skeleton-${idx}`}
                 className="aspect-[4/3] w-full rounded-lg"
               />
             ))}

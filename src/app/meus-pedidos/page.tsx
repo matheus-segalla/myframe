@@ -50,7 +50,7 @@ export default function MeusPedidosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <PublicHeader activeRoute="orders" />
 
       <main className="mx-auto max-w-md space-y-5 px-4 py-6 sm:space-y-6 sm:py-12">

@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { PublicHeader } from "@/components/public-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCartStore } from "@/lib/cart-store";
 
 function formatBrl(cents: number): string {
@@ -54,6 +55,11 @@ export default function CheckoutPage() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const hydrated = useSyncExternalStore(
+    (onStoreChange) => useCartStore.persist.onFinishHydration(onStoreChange),
+    () => useCartStore.persist.hasHydrated(),
+    () => false,
+  );
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -97,7 +103,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <PublicHeader />
 
       <main className="mx-auto max-w-lg space-y-5 px-4 py-6 sm:py-10">
@@ -115,7 +121,22 @@ export default function CheckoutPage() {
           </Badge>
         </div>
 
-        {cartList.length === 0 ? (
+        {!hydrated ? (
+          <div className="space-y-4">
+            <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-16 w-full rounded-lg" />
+              <Skeleton className="h-16 w-full rounded-lg" />
+              <Skeleton className="h-7 w-full" />
+            </div>
+            <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-11 w-full rounded-lg" />
+              <Skeleton className="h-11 w-full rounded-lg" />
+              <Skeleton className="h-12 w-full rounded-lg" />
+            </div>
+          </div>
+        ) : cartList.length === 0 ? (
           <EmptyState
             icon={<ShoppingBag className="h-5 w-5 text-primary" />}
             title="Seu carrinho está vazio"

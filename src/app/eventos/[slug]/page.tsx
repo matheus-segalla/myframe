@@ -105,7 +105,7 @@ export default async function PublicEventPage({
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <PublicHeader activeRoute="events" />
 
       {/* Hero de Capa Cinematográfica */}
@@ -187,7 +187,7 @@ export default async function PublicEventPage({
             {/* Resumo numérico compacto */}
             <div className="inline-flex shrink-0 items-center gap-3 self-start rounded-xl border border-white/12 bg-black/40 px-3.5 py-2 backdrop-blur-xs lg:self-end">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white tabular-nums sm:text-sm">
-                <Camera className="h-4 w-4 text-[#7c3aed]" />
+                <Camera className="h-4 w-4 text-brand-accent" />
                 {event.totalReadyPhotos.toLocaleString("pt-BR")}{" "}
                 {event.totalReadyPhotos === 1 ? "foto" : "fotos"}
               </span>

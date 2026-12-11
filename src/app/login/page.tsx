@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -55,8 +57,10 @@ export default function LoginPage() {
       const role = (result.data?.user as { role?: string } | undefined)?.role;
       if (role === "admin") {
         router.push("/admin");
+      } else if (role === "photographer") {
+        router.push("/painel");
       } else {
-        router.push("/fotografo");
+        router.push("/");
       }
       router.refresh();
     } catch {
@@ -66,12 +70,19 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-10">
+      <div className="flex items-center justify-between">
+        <Link href="/" className="transition-opacity hover:opacity-85">
+          <BrandLogo variant="horizontal" />
+        </Link>
+        <ThemeToggle />
+      </div>
+
       <Card className="w-full">
         <CardHeader>
           <CardTitle>Entrar no MyFrame</CardTitle>
           <CardDescription>
-            Acesso para fotógrafos e administradores da plataforma.
+            Acesso para fotógrafos, administradores e contas cadastradas.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -109,18 +120,26 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+              <p className="rounded-lg border border-error-border bg-error-subtle p-3.5 text-sm text-error">
                 {error}
               </p>
             )}
 
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              disabled={loading}
+            >
               {loading ? "Entrando..." : "Entrar"}
             </Button>
           </form>
 
           <div className="mt-6 flex items-center justify-between text-sm text-muted-foreground">
-            <Link href="/cadastro-fotografo" className="underline hover:text-foreground">
+            <Link
+              href="/cadastro-fotografo"
+              className="underline hover:text-foreground"
+            >
               Cadastrar como fotógrafo
             </Link>
             <Link href="/" className="underline hover:text-foreground">

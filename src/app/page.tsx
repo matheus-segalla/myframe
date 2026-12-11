@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -136,7 +137,7 @@ export default async function HomePage({
   const featuredEvents = events.slice(0, 8);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <PublicHeader activeRoute="home" />
 
       {/* Hero Section compacta para revelar Eventos em Destaque na base da viewport */}
@@ -177,7 +178,7 @@ export default async function HomePage({
               aria-label="Prévia visual da plataforma MyFrame"
               className="relative lg:col-span-6"
             >
-              {/* Glow radial sutil em #5844ED/10 ao fundo */}
+              {/* Glow radial sutil ao fundo */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle_at_center,rgba(88,68,237,0.12)_0%,rgba(88,68,237,0.04)_45%,transparent_72%)] blur-2xl"
@@ -186,14 +187,16 @@ export default async function HomePage({
               <div className="relative mx-auto max-w-[560px] pb-7 pt-5 sm:px-4 sm:pb-8 sm:pt-6">
                 {/* Grade assimétrica estática com 3 fotos esportivas */}
                 <div className="grid grid-cols-12 items-start gap-3">
-                  {/* Foto principal à esquerda (retrato esportivo) */}
+                  {/* Foto principal à esquerda (retrato esportivo — LCP) */}
                   <div className="relative z-10 col-span-7 mt-6 overflow-hidden rounded-2xl border-[3px] border-card bg-muted shadow-lg shadow-zinc-900/10 ring-1 ring-border/70 dark:shadow-black/40 sm:mt-8">
-                    <div className="aspect-[4/5] w-full">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                    <div className="relative aspect-[4/5] w-full">
+                      <Image
                         src="/hero/running-marathon.jpg"
                         alt="Atleta cruzando a linha de chegada na Meia Maratona"
-                        className="h-full w-full object-cover"
+                        fill
+                        priority
+                        sizes="(max-width: 640px) 58vw, (max-width: 1024px) 320px, 320px"
+                        className="object-cover"
                       />
                     </div>
                   </div>
@@ -201,23 +204,25 @@ export default async function HomePage({
                   {/* Coluna direita com 2 fotos secundárias empilhadas */}
                   <div className="col-span-5 flex flex-col gap-3">
                     <div className="relative overflow-hidden rounded-2xl border-[3px] border-card bg-muted shadow-lg shadow-zinc-900/10 ring-1 ring-border/70 dark:shadow-black/40">
-                      <div className="aspect-square w-full">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                      <div className="relative aspect-square w-full">
+                        <Image
                           src="/hero/cycling-peloton.jpg"
                           alt="Ciclistas em prova de montanha"
-                          className="h-full w-full object-cover"
+                          fill
+                          sizes="(max-width: 640px) 40vw, 220px"
+                          className="object-cover"
                         />
                       </div>
                     </div>
 
                     <div className="relative overflow-hidden rounded-2xl border-[3px] border-card bg-muted shadow-lg shadow-zinc-900/10 ring-1 ring-border/70 dark:shadow-black/40">
-                      <div className="aspect-square w-full">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                      <div className="relative aspect-square w-full">
+                        <Image
                           src="/hero/triathlon-finish.jpg"
                           alt="Triatleta celebrando na chegada"
-                          className="h-full w-full object-cover"
+                          fill
+                          sizes="(max-width: 640px) 40vw, 220px"
+                          className="object-cover"
                         />
                       </div>
                     </div>
@@ -237,22 +242,24 @@ export default async function HomePage({
                       </p>
                     </div>
                   </div>
-                  <div className="mt-2.5 inline-flex w-full items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 tabular-nums dark:bg-emerald-950/70 dark:text-emerald-300">
+                  <div className="mt-2.5 inline-flex w-full items-center gap-1.5 rounded-lg bg-success-subtle px-2.5 py-1 text-[11px] font-semibold text-success tabular-nums">
                     <Check className="h-3 w-3 shrink-0" />
                     <span>8.420 fotos publicadas</span>
                   </div>
                 </div>
 
-                {/* Card Flutuante 2 — Meio esquerdo: Atleta #4082 */}
-                <div className="pointer-events-none absolute bottom-16 left-0 z-20 flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/95 py-2 pl-2 pr-3.5 shadow-xl shadow-zinc-900/12 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/92 dark:shadow-black/50 sm:bottom-20 sm:left-0">
+                {/* Card Flutuante 2 — Meio esquerdo: Atleta #4082 (oculto em mobile muito estreito para não comprimir a foto) */}
+                <div className="pointer-events-none absolute bottom-16 left-0 z-20 hidden items-center gap-2.5 rounded-2xl border border-white/80 bg-white/95 py-2 pl-2 pr-3.5 shadow-xl shadow-zinc-900/12 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/92 dark:shadow-black/50 sm:bottom-20 sm:left-0 sm:flex">
                   <div className="relative h-9 w-9 shrink-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <Image
                       src="/hero/running-marathon.jpg"
                       alt="Miniatura do atleta #4082"
+                      width={36}
+                      height={36}
+                      sizes="36px"
                       className="h-9 w-9 rounded-full border border-border object-cover"
                     />
-                    <span className="absolute -bottom-0.5 -right-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#5844ED] text-white ring-2 ring-white dark:ring-zinc-900">
+                    <span className="absolute -bottom-0.5 -right-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
                       <Camera className="h-2.5 w-2.5" />
                     </span>
                   </div>
@@ -279,10 +286,10 @@ export default async function HomePage({
                   </div>
                 </div>
 
-                {/* Card Flutuante 4 — Base central: Original 4K via Pix (sem preço) */}
+                {/* Card Flutuante 4 — Base central: Original 4K via Pix */}
                 <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2 rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-xl shadow-zinc-900/14 backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/92 dark:shadow-black/50">
                   <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500 dark:bg-amber-950/60 dark:text-amber-400">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-warning-subtle text-warning">
                       <Zap className="h-4 w-4 fill-current" />
                     </span>
                     <div className="leading-tight">
@@ -365,7 +372,7 @@ export default async function HomePage({
             <div className="flex flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-6">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center rounded-full border border-[#5844ED]/20 bg-[#5844ED]/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-[#5844ED] dark:text-[#a78bfa]">
+                  <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-primary">
                     PASSO 01
                   </span>
                   <span className="text-base font-bold text-foreground tabular-nums">
@@ -393,19 +400,21 @@ export default async function HomePage({
                     </span>
                   </div>
                   <div className="relative h-8 w-8 shrink-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <Image
                       src="/hero/running-marathon.jpg"
                       alt="Selfie de busca"
-                      className="h-8 w-8 rounded-lg border border-[#5844ED]/40 object-cover"
+                      width={32}
+                      height={32}
+                      sizes="32px"
+                      className="h-8 w-8 rounded-lg border border-primary/40 object-cover"
                     />
-                    <span className="absolute -bottom-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#5844ED] text-white">
+                    <span className="absolute -bottom-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
                       <ScanFace className="h-2.5 w-2.5" />
                     </span>
                   </div>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 rounded-md bg-[#5844ED]/10 px-2 py-1 text-[11px] font-medium text-[#5844ED] dark:text-[#a78bfa]">
+                <div className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary">
                   <ScanFace className="h-3 w-3" />
                   <span>Reconhecimento facial ativo</span>
                 </div>
@@ -416,16 +425,21 @@ export default async function HomePage({
                     "/hero/cycling-peloton.jpg",
                     "/hero/triathlon-finish.jpg",
                   ].map((src, idx) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <div
                       key={src}
-                      src={src}
-                      alt={`Resultado ${idx + 1}`}
-                      className="aspect-[4/5] w-full rounded-lg border border-border object-cover"
-                    />
+                      className="relative aspect-[4/5] w-full overflow-hidden rounded-lg border border-border bg-muted"
+                    >
+                      <Image
+                        src={src}
+                        alt={`Resultado ${idx + 1}`}
+                        fill
+                        sizes="(max-width: 768px) 28vw, 110px"
+                        className="object-cover"
+                      />
+                    </div>
                   ))}
                   <div className="pointer-events-none absolute inset-x-0 bottom-1.5 flex justify-center">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 shadow-sm tabular-nums dark:border-emerald-900 dark:bg-zinc-900/95 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-success-border bg-card/95 px-2.5 py-0.5 text-[11px] font-semibold text-success shadow-sm tabular-nums">
                       <CheckCircle2 className="h-3 w-3" />
                       14 fotos encontradas
                     </span>
@@ -438,7 +452,7 @@ export default async function HomePage({
             <div className="flex flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-6">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center rounded-full border border-[#5844ED]/20 bg-[#5844ED]/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-[#5844ED] dark:text-[#a78bfa]">
+                  <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-primary">
                     PASSO 02
                   </span>
                   <span className="text-base font-bold text-foreground tabular-nums">
@@ -457,29 +471,30 @@ export default async function HomePage({
               </div>
 
               {/* Mini-UI Passo 02 */}
-              <div className="relative overflow-hidden rounded-xl border border-border bg-background">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="relative aspect-[16/11] overflow-hidden rounded-xl border border-border bg-background">
+                <Image
                   src="/hero/cycling-peloton.jpg"
                   alt="Visualização no Photo Viewer"
-                  className="aspect-[16/11] w-full object-cover"
+                  fill
+                  sizes="(max-width: 768px) 90vw, 380px"
+                  className="object-cover"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
 
                 <div className="absolute left-2.5 right-2.5 top-2.5 flex items-center justify-between gap-2 text-[11px] font-medium">
-                  <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-zinc-900 shadow-xs">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-zinc-900 shadow-xs dark:bg-zinc-900/95 dark:text-zinc-100">
                     <ZoomIn className="h-3 w-3" />
                     Zoom 100%
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-zinc-900 shadow-xs">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-zinc-900 shadow-xs dark:bg-zinc-900/95 dark:text-zinc-100">
                     <Images className="h-3 w-3" />
                     Comparar prévias
                   </span>
                 </div>
 
                 <div className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-col items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-zinc-900 shadow-md tabular-nums">
-                    <ShoppingCart className="h-3.5 w-3.5 text-[#5844ED]" />
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-zinc-900 shadow-md tabular-nums dark:bg-zinc-900/95 dark:text-zinc-100">
+                    <ShoppingCart className="h-3.5 w-3.5 text-primary" />
                     Adicionar ao carrinho (R$ 24,90)
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#09090b]/85 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs tabular-nums">
@@ -493,7 +508,7 @@ export default async function HomePage({
             <div className="flex flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-6">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center rounded-full border border-[#5844ED]/20 bg-[#5844ED]/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-[#5844ED] dark:text-[#a78bfa]">
+                  <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-primary">
                     PASSO 03
                   </span>
                   <span className="text-base font-bold text-foreground tabular-nums">
@@ -516,19 +531,19 @@ export default async function HomePage({
               <div className="space-y-2.5 rounded-xl border border-border bg-background p-3.5">
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-xs font-semibold text-foreground tabular-nums">
                   <span className="inline-flex items-center gap-2">
-                    <Zap className="h-3.5 w-3.5 text-[#5844ED]" />
+                    <Zap className="h-3.5 w-3.5 text-primary" />
                     Pagamento Pix Aprovado • R$ 49,80
                   </span>
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
                 </div>
 
-                <div className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#5844ED] px-3 text-xs font-semibold text-white">
+                <div className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground">
                   <Download className="h-3.5 w-3.5" />
                   <span>Baixar Original (Alta Resolução • 4K)</span>
                 </div>
 
                 <div className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-[11px] text-muted-foreground tabular-nums">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />
                   <span>2 fotos sem marca d&apos;água • Prontas (14,2 MB)</span>
                 </div>
               </div>
@@ -542,7 +557,7 @@ export default async function HomePage({
             {/* Coluna Esquerda: Proposta + 4 Diferenciais + CTAs */}
             <div className="space-y-6 lg:col-span-6">
               <div className="space-y-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5844ED]/25 bg-[#5844ED]/8 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#5844ED] uppercase dark:text-[#a78bfa]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/8 px-3 py-1 text-[11px] font-semibold tracking-wider text-primary uppercase">
                   <Camera className="h-3.5 w-3.5" />
                   Para Fotógrafos Profissionais
                 </span>
@@ -560,7 +575,7 @@ export default async function HomePage({
                   const Icon = feat.icon;
                   return (
                     <li key={feat.title} className="flex items-start gap-3">
-                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#5844ED]/20 bg-[#5844ED]/8 text-[#5844ED] dark:text-[#a78bfa]">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/8 text-primary">
                         <Icon className="h-4 w-4" />
                       </span>
                       <div className="space-y-0.5">
@@ -579,13 +594,13 @@ export default async function HomePage({
               <div className="flex flex-col gap-3 pt-1 sm:flex-row">
                 <Link
                   href="/cadastro-fotografo"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#5844ED] px-6 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5844ED] focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-brand-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
                 >
                   Cadastrar como fotógrafo
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/fotografo"
+                  href="/painel"
                   className="inline-flex h-12 items-center justify-center rounded-xl border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
                 >
                   Acessar painel
@@ -602,8 +617,8 @@ export default async function HomePage({
                     Painel do Fotógrafo • Marcos Silva
                   </p>
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2.5 py-0.5 text-[11px] font-medium text-success">
+                      <span className="h-1.5 w-1.5 rounded-full bg-success" />
                       Conectado
                     </span>
                     <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-semibold text-foreground tabular-nums">
@@ -615,7 +630,7 @@ export default async function HomePage({
                 {/* Progresso de Upload em Lote */}
                 <div className="mt-3.5 space-y-2.5 rounded-xl border border-border bg-card p-3.5">
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5844ED] text-white">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                       <CloudUpload className="h-5 w-5" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -623,7 +638,7 @@ export default async function HomePage({
                         Enviando: Meia Maratona de SP (4.250 fotos)
                       </p>
                       <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-secondary">
-                        <div className="h-full w-[84%] rounded-full bg-[#5844ED]" />
+                        <div className="h-full w-[84%] rounded-full bg-primary" />
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">
                         84% • 3.570 de 4.250 enviadas
@@ -632,11 +647,11 @@ export default async function HomePage({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium tabular-nums">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-warning-subtle px-2 py-0.5 text-warning">
                       <Zap className="h-3 w-3" />
                       12,4 MB/s
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-success-subtle px-2 py-0.5 text-success">
                       Retomada automática ativa
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-muted-foreground">
@@ -663,13 +678,14 @@ export default async function HomePage({
                   ].map((item) => (
                     <div
                       key={item.src}
-                      className="relative overflow-hidden rounded-xl border border-border bg-muted"
+                      className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <Image
                         src={item.src}
                         alt={item.tag}
-                        className="aspect-[4/3] w-full object-cover"
+                        fill
+                        sizes="(max-width: 1024px) 30vw, 180px"
+                        className="object-cover"
                       />
                       <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
                         {item.tag}

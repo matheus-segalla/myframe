@@ -9,7 +9,9 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { SignOutButton } from "@/components/sign-out-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -103,17 +105,19 @@ export default async function AdminGlobalViewPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-card">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Eye className="h-4 w-4" />
-            </span>
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href="/admin" className="shrink-0">
+              <BrandLogo variant="compact" />
+            </Link>
+            <span className="h-5 w-px bg-border" aria-hidden="true" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-lg font-bold tracking-tight">
-                  Visão Global (Admin)
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold tracking-tight sm:text-base">
+                  <Eye className="h-4 w-4 text-primary" />
+                  Visão Global
                 </span>
                 <Badge variant="default">Exclusivo Admin</Badge>
               </div>
@@ -137,6 +141,7 @@ export default async function AdminGlobalViewPage() {
             >
               Painel Fotógrafo
             </Link>
+            <ThemeToggle />
             <Link
               href="/"
               className="inline-flex min-h-11 items-center px-1.5 text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground sm:min-h-9"

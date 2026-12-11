@@ -34,7 +34,7 @@ export default async function PedidoByCodePage({
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <PublicHeader activeRoute="orders" />
       {!token ? (
         <main className="mx-auto max-w-xl px-4 py-10 sm:py-12">

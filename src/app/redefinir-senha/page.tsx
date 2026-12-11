@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { resetPassword } from "@/lib/auth-client";
 
 function ResetPasswordForm() {
@@ -68,10 +71,12 @@ function ResetPasswordForm() {
       </div>
 
       {error && (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p>
+        <p className="rounded-lg border border-error-border bg-error-subtle p-3.5 text-sm text-error">
+          {error}
+        </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={loading}>
+      <Button type="submit" size="lg" className="w-full" disabled={loading}>
         {loading ? "Salvando..." : "Atualizar senha"}
       </Button>
     </form>
@@ -80,7 +85,14 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-10">
+      <div className="flex items-center justify-between">
+        <Link href="/" className="transition-opacity hover:opacity-85">
+          <BrandLogo variant="horizontal" />
+        </Link>
+        <ThemeToggle />
+      </div>
+
       <Card className="w-full">
         <CardHeader>
           <CardTitle>Definir nova senha</CardTitle>
@@ -91,7 +103,13 @@ export default function ResetPasswordPage() {
         <CardContent>
           <Suspense
             fallback={
-              <p className="text-sm text-muted-foreground">Carregando...</p>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-44" />
+                  <Skeleton className="h-11 w-full rounded-lg" />
+                </div>
+                <Skeleton className="h-11 w-full rounded-lg" />
+              </div>
             }
           >
             <ResetPasswordForm />

@@ -160,10 +160,7 @@ export function FaceSearchModal({
   }, []);
 
   useEffect(() => {
-    if (!open) {
-      stopCamera();
-      return;
-    }
+    if (!open) return;
     return () => {
       stopCamera();
     };

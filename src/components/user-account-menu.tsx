@@ -25,7 +25,7 @@ export function UserAccountMenu({
       <div className="flex items-center">
         <Link
           href="/login"
-          className="inline-flex h-9 items-center rounded-lg bg-[#5844ED] px-4 text-xs font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
+          className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-brand-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
         >
           Entrar
         </Link>

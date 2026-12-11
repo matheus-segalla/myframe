@@ -73,6 +73,13 @@ export function HeroFaceSearchTrigger({
   const [city, setCity] = useState(initialCity);
   const [date, setDate] = useState(initialDate);
 
+  function handleOpenModal() {
+    setModality(initialModality);
+    setCity(initialCity);
+    setDate(initialDate);
+    setOpen(true);
+  }
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
@@ -143,7 +150,7 @@ export function HeroFaceSearchTrigger({
       {variant === "banner" ? (
         <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="flex items-center gap-3.5">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#5844ED]/10 text-[#5844ED] dark:text-[#a78bfa]">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
               <ScanFace className="h-5 w-5" />
             </span>
             <div className="min-w-0">
@@ -158,8 +165,8 @@ export function HeroFaceSearchTrigger({
 
           <button
             type="button"
-            onClick={() => setOpen(true)}
-            className="inline-flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#5844ED] px-5 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5844ED] focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:w-auto"
+            onClick={handleOpenModal}
+            className="inline-flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-brand-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:w-auto"
           >
             <ScanFace className="h-4 w-4 shrink-0" />
             <span>Buscar com selfie</span>
@@ -170,8 +177,8 @@ export function HeroFaceSearchTrigger({
         <div className="w-full max-w-xl">
           <button
             type="button"
-            onClick={() => setOpen(true)}
-            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5844ED]/30 bg-[#5844ED]/8 px-5 text-sm font-semibold text-[#5844ED] transition-colors duration-150 ease-out hover:border-[#5844ED]/50 hover:bg-[#5844ED]/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5844ED] focus-visible:ring-offset-2 focus-visible:ring-offset-card dark:text-[#a78bfa]"
+            onClick={handleOpenModal}
+            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/8 px-5 text-sm font-semibold text-primary transition-colors duration-150 ease-out hover:border-primary/50 hover:bg-primary/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
           >
             <ScanFace className="h-4 w-4 shrink-0" />
             <span>Encontrar fotos com sua selfie</span>
@@ -292,8 +299,8 @@ export function HeroFaceSearchTrigger({
                       onClick={() => setDate(iso)}
                       className={`inline-flex min-h-7 cursor-pointer items-center rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums transition-colors duration-150 ease-out ${
                         isSelected
-                          ? "border-[#5844ED] bg-[#5844ED]/12 text-[#5844ED] dark:text-[#a78bfa]"
-                          : "border-border bg-card text-foreground hover:border-[#5844ED]/40"
+                          ? "border-primary bg-primary/12 text-primary"
+                          : "border-border bg-card text-foreground hover:border-primary/40"
                       }`}
                     >
                       {formatBrDateFromIso(iso)}
@@ -331,7 +338,7 @@ export function HeroFaceSearchTrigger({
                 <Button
                   type="submit"
                   disabled={!allFiltersFilled || busy}
-                  className="h-11 bg-[#5844ED] text-white hover:bg-[#7C3AED]"
+                  className="h-11 bg-primary text-primary-foreground hover:bg-brand-accent"
                 >
                   <SlidersHorizontal className="h-4 w-4" />
                   {busy ? "Buscando..." : "Buscar eventos compatíveis"}
@@ -352,7 +359,7 @@ export function HeroFaceSearchTrigger({
             <div className="space-y-2.5 border-t border-border pt-4">
               {[0, 1].map((idx) => (
                 <div
-                  key={idx}
+                  key={`face-prefilter-skeleton-${idx}`}
                   className="flex items-center gap-3 rounded-xl border border-border p-3"
                 >
                   <Skeleton className="h-14 w-20 shrink-0 rounded-lg" />
@@ -436,7 +443,7 @@ export function HeroFaceSearchTrigger({
                     <Button
                       type="button"
                       onClick={() => handleSelectEvent(ev.slug)}
-                      className="h-11 w-full shrink-0 bg-[#5844ED] text-white hover:bg-[#7C3AED] sm:w-auto"
+                      className="h-11 w-full shrink-0 bg-primary text-primary-foreground hover:bg-brand-accent sm:w-auto"
                     >
                       <ScanFace className="h-4 w-4" />
                       Buscar com selfie
