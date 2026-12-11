@@ -8,10 +8,10 @@ import {
   ScanFace,
   ShieldCheck,
   UploadCloud,
-  X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
 
 interface FaceSearchModalProps {
   open: boolean;
@@ -330,211 +330,187 @@ export function FaceSearchModal({
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="face-search-title"
+    <Modal
+      open={open}
+      onClose={onClose}
+      variant="dialog"
+      title="Encontrar minhas fotos"
+      description={eventTitle}
+      icon={<ScanFace className="h-5 w-5" />}
+      closeDisabled={busy}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-xl">
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <ScanFace className="h-5 w-5" />
-            </div>
-            <div>
-              <h2
-                id="face-search-title"
-                className="text-base font-semibold text-foreground"
-              >
-                Encontrar minhas fotos
-              </h2>
-              <p className="text-xs text-muted-foreground line-clamp-1">
-                {eventTitle}
-              </p>
-            </div>
-          </div>
+      <div className="space-y-4 p-5">
+        {/* Seletor de Modo: Upload vs Câmera */}
+        <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-secondary p-1">
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => handleModeChange("upload")}
             disabled={busy}
-            aria-label="Fechar"
-            className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
+            className={`flex min-h-11 items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition-colors duration-150 ease-out cursor-pointer sm:min-h-9 ${
+              mode === "upload"
+                ? "bg-card text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
           >
-            <X className="h-4 w-4" />
+            <UploadCloud className="h-4 w-4" />
+            Enviar foto
+          </button>
+          <button
+            type="button"
+            onClick={() => handleModeChange("camera")}
+            disabled={busy}
+            className={`flex min-h-11 items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition-colors duration-150 ease-out cursor-pointer sm:min-h-9 ${
+              mode === "camera"
+                ? "bg-card text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Camera className="h-4 w-4" />
+            Tirar selfie
           </button>
         </div>
 
-        <div className="space-y-4 p-5">
-          {/* Seletor de Modo: Upload vs Câmera */}
-          <div className="grid grid-cols-2 gap-2 rounded-lg bg-secondary/70 p-1">
-            <button
+        {/* Área de Preview / Upload / Câmera */}
+        {previewUrl ? (
+          <div className="relative overflow-hidden rounded-lg border border-border bg-secondary">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={previewUrl}
+              alt="Foto selecionada para reconhecimento"
+              className="mx-auto max-h-64 w-full object-contain"
+            />
+            {!busy && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearSelection();
+                  if (mode === "camera") void startCamera();
+                }}
+                className="absolute right-2.5 top-2.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card/95 px-3 text-xs font-medium text-foreground transition-colors duration-150 ease-out hover:bg-secondary cursor-pointer sm:min-h-9"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Trocar foto
+              </button>
+            )}
+          </div>
+        ) : mode === "camera" ? (
+          <div className="space-y-3">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-border bg-black">
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                className="h-full w-full -scale-x-100 object-cover"
+              />
+              {cameraActive && (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div className="h-44 w-36 rounded-full border-2 border-dashed border-white/70" />
+                </div>
+              )}
+            </div>
+            <Button
               type="button"
-              onClick={() => handleModeChange("upload")}
-              disabled={busy}
-              className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                mode === "upload"
-                  ? "bg-card text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <UploadCloud className="h-4 w-4" />
-              Enviar foto
-            </button>
-            <button
-              type="button"
-              onClick={() => handleModeChange("camera")}
-              disabled={busy}
-              className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                mode === "camera"
-                  ? "bg-card text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              size="lg"
+              onClick={handleCaptureSelfie}
+              disabled={!cameraActive || busy}
+              className="w-full"
             >
               <Camera className="h-4 w-4" />
-              Tirar selfie
-            </button>
+              Capturar selfie
+            </Button>
           </div>
-
-          {/* Área de Preview / Upload / Câmera */}
-          {previewUrl ? (
-            <div className="relative overflow-hidden rounded-lg border border-border bg-secondary/30">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewUrl}
-                alt="Foto selecionada para reconhecimento"
-                className="mx-auto max-h-64 w-full object-contain"
-              />
-              {!busy && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearSelection();
-                    if (mode === "camera") void startCamera();
-                  }}
-                  className="absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-md border border-border bg-card/95 px-2.5 py-1.5 text-xs font-medium text-foreground shadow-xs hover:bg-secondary cursor-pointer"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  Trocar foto
-                </button>
-              )}
-            </div>
-          ) : mode === "camera" ? (
-            <div className="space-y-3">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-border bg-black">
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  className="h-full w-full -scale-x-100 object-cover"
-                />
-                {cameraActive && (
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <div className="h-44 w-36 rounded-full border-2 border-dashed border-white/70" />
-                  </div>
-                )}
-              </div>
-              <Button
-                type="button"
-                onClick={handleCaptureSelfie}
-                disabled={!cameraActive || busy}
-                className="w-full"
-              >
-                <Camera className="h-4 w-4" />
-                Capturar selfie
-              </Button>
-            </div>
-          ) : (
-            <div
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                handleFileChange(e.dataTransfer.files?.[0] ?? null);
-              }}
-              onClick={() => fileInputRef.current?.click()}
-              className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-secondary/30 px-4 py-8 text-center transition-colors hover:border-primary/60 hover:bg-secondary/50"
-            >
-              <UploadCloud className="mb-2 h-8 w-8 text-primary" />
-              <p className="text-sm font-medium text-foreground">
-                Clique para escolher ou arraste sua foto aqui
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Prefira uma foto de rosto nítido, de frente e sem óculos escuros (máx. 5 MB)
-              </p>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
-              />
-            </div>
-          )}
-
-          {/* Consentimento LGPD */}
-          <label className="flex items-start gap-2.5 rounded-lg border border-border bg-secondary/40 p-3 text-xs text-muted-foreground cursor-pointer">
+        ) : (
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              handleFileChange(e.dataTransfer.files?.[0] ?? null);
+            }}
+            onClick={() => fileInputRef.current?.click()}
+            className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-secondary/50 px-4 py-8 text-center transition-colors duration-150 ease-out hover:border-primary/60 hover:bg-secondary"
+          >
+            <UploadCloud className="mb-2 h-8 w-8 text-primary" />
+            <p className="text-sm font-medium text-foreground">
+              Clique para escolher ou arraste sua foto aqui
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Prefira uma foto de rosto nítido, de frente e sem óculos escuros
+              (máx. 5 MB)
+            </p>
             <input
-              type="checkbox"
-              checked={consentAccepted}
-              onChange={(e) => setConsentAccepted(e.target.checked)}
-              disabled={busy}
-              className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
             />
-            <span className="leading-relaxed">
-              <strong className="inline-flex items-center gap-1 text-foreground">
-                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                Privacidade (LGPD):
-              </strong>{" "}
-              Autorizo o uso temporário desta imagem apenas para localizar minhas fotos neste evento. A foto enviada não será armazenada.
-            </span>
-          </label>
-
-          {error && (
-            <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {statusText && (
-            <div className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-primary">
-              <Loader2 className="h-4 w-4 animate-spin shrink-0" />
-              <span>{statusText}</span>
-            </div>
-          )}
-
-          <div className="flex items-center justify-end gap-2 pt-1">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={busy}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="button"
-              onClick={handleSearch}
-              disabled={!selectedFile || !consentAccepted || busy}
-            >
-              {busy ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Buscando...
-                </>
-              ) : (
-                <>
-                  <ScanFace className="h-4 w-4" />
-                  Buscar minhas fotos
-                </>
-              )}
-            </Button>
           </div>
+        )}
+
+        {/* Consentimento LGPD */}
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-secondary/60 p-3 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={consentAccepted}
+            onChange={(e) => setConsentAccepted(e.target.checked)}
+            disabled={busy}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary"
+          />
+          <span className="leading-relaxed">
+            <strong className="inline-flex items-center gap-1 text-foreground">
+              <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+              Privacidade (LGPD):
+            </strong>{" "}
+            Autorizo o uso temporário desta imagem apenas para localizar minhas
+            fotos neste evento. A foto enviada não será armazenada.
+          </span>
+        </label>
+
+        {error && (
+          <div className="flex items-start gap-2 rounded-lg border border-error-border bg-error-subtle p-3.5 text-sm text-error">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {statusText && (
+          <div className="flex items-center gap-2 rounded-lg border border-primary/25 bg-primary/10 p-3 text-xs font-medium text-primary">
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+            <span>{statusText}</span>
+          </div>
+        )}
+
+        <div className="flex items-center justify-end gap-2 pt-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={onClose}
+            disabled={busy}
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            size="lg"
+            onClick={handleSearch}
+            disabled={!selectedFile || !consentAccepted || busy}
+          >
+            {busy ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Buscando...
+              </>
+            ) : (
+              <>
+                <ScanFace className="h-4 w-4" />
+                Buscar minhas fotos
+              </>
+            )}
+          </Button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

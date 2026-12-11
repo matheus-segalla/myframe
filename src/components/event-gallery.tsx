@@ -2,7 +2,17 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { Check, Clock, Flag, Plus, ScanFace, ShoppingBag, Trash2, X } from "lucide-react";
+import {
+  Camera,
+  Check,
+  Clock,
+  Flag,
+  Plus,
+  ScanFace,
+  ShoppingBag,
+  Trash2,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -14,8 +24,11 @@ import "yet-another-react-lightbox/plugins/counter.css";
 import { FaceSearchModal } from "@/components/face-search-modal";
 import { TakedownModal } from "@/components/takedown-modal";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Modal } from "@/components/ui/modal";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCartStore } from "@/lib/cart-store";
 import type { PublicPhotoItem, TimeBucketOption } from "@/modules/catalog/public";
 
@@ -50,30 +63,50 @@ function GalleryPhotoCard({
   onToggleSelect: () => void;
 }) {
   const isSelected = useCartStore((s) => Boolean(s.items[photo.id]));
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setImageLoaded(true);
+    } else {
+      setImageLoaded(false);
+    }
+  }, [photo.thumbUrl]);
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-lg border bg-card shadow-2xs transition-all duration-150 ${
+      className={`group relative overflow-hidden rounded-lg bg-muted transition-all duration-150 ease-out ${
         isSelected
-          ? "border-primary ring-2 ring-primary/30"
-          : "border-border/80 hover:border-primary/50 hover:shadow-sm"
+          ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
+          : "ring-1 ring-border/70 hover:ring-primary/50"
       }`}
     >
       <button
         type="button"
         onClick={onOpenLightbox}
-        className="block aspect-[4/3] w-full cursor-pointer overflow-hidden text-left"
+        className="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         style={{ backgroundColor: photo.dominantColor }}
       >
         {photo.thumbUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photo.thumbUrl}
-            alt="Prévia protegida"
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-          />
+          <>
+            {!imageLoaded && (
+              <Skeleton className="absolute inset-0 h-full w-full rounded-none" />
+            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              ref={imgRef}
+              src={photo.thumbUrl}
+              alt="Prévia protegida"
+              loading="lazy"
+              decoding="async"
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setImageLoaded(true)}
+              className={`h-full w-full object-cover transition-[opacity,transform] duration-200 ease-out group-hover:scale-[1.02] ${
+                imageLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
             Prévia indisponível
@@ -81,6 +114,7 @@ function GalleryPhotoCard({
         )}
       </button>
 
+      {/* Botão de seleção ≥ 44px no canto superior direito sem cobrir rostos */}
       <button
         type="button"
         onClick={(e) => {
@@ -88,21 +122,30 @@ function GalleryPhotoCard({
           onToggleSelect();
         }}
         aria-label={isSelected ? "Remover foto do carrinho" : "Selecionar foto"}
-        className={`absolute right-2 top-2 inline-flex h-9 w-9 items-center justify-center rounded border transition-colors duration-100 cursor-pointer ${
-          isSelected
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-border bg-background/90 text-foreground hover:bg-secondary"
-        }`}
+        aria-pressed={isSelected}
+        className="absolute right-1 top-1 inline-flex h-11 w-11 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
       >
-        {isSelected ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+        <span
+          className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-150 ease-out ${
+            isSelected
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-white/30 bg-black/60 text-white backdrop-blur-[2px] group-hover:bg-black/75"
+          }`}
+        >
+          {isSelected ? (
+            <Check className="h-4 w-4" />
+          ) : (
+            <Plus className="h-4 w-4" />
+          )}
+        </span>
       </button>
 
-      <div className="flex items-center justify-between border-t border-border bg-card px-2.5 py-1.5 text-xs">
-        <span className="font-mono font-medium text-foreground tabular-nums">
-          {formatBrl(photo.priceCents)}
-        </span>
+      {/* Metadado discreto sobre o canto inferior esquerdo (sem barra fixa) */}
+      <div className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-md bg-black/65 px-2 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-[2px] tabular-nums">
+        <span>{formatBrl(photo.priceCents)}</span>
         {photo.capturedAt && (
-          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+          <span className="hidden text-white/75 sm:inline">
+            ·{" "}
             {new Date(photo.capturedAt).toLocaleTimeString("pt-BR", {
               timeZone: "America/Sao_Paulo",
               hour: "2-digit",
@@ -235,7 +278,7 @@ export function EventGallery({ event }: EventGalleryProps) {
 
   const rowVirtualizer = useWindowVirtualizer({
     count: rows.length,
-    estimateSize: () => (columns === 2 ? 210 : 250),
+    estimateSize: () => (columns === 2 ? 155 : 210),
     overscan: 3,
   });
 
@@ -317,7 +360,7 @@ export function EventGallery({ event }: EventGalleryProps) {
   return (
     <div className="pb-24">
       {/* Barra sticky de filtros: Reconhecimento Facial + Subálbuns + Faixa de Horário */}
-      <div className="sticky top-[61px] z-20 border-b border-border bg-background">
+      <div className="sticky top-[61px] z-20 border-b border-border bg-background/95 backdrop-blur-sm sm:top-[65px]">
         <div className="mx-auto max-w-[1360px] space-y-2.5 px-4 py-3 sm:px-6">
           {event.allowFaceSearch !== false && (
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -327,7 +370,7 @@ export function EventGallery({ event }: EventGalleryProps) {
                   size="sm"
                   variant={faceFilter ? "outline" : "default"}
                   onClick={() => setFaceModalOpen(true)}
-                  className="gap-1.5"
+                  className="min-h-11 gap-1.5 sm:min-h-9"
                 >
                   <ScanFace className="h-4 w-4" />
                   {faceFilter
@@ -336,13 +379,13 @@ export function EventGallery({ event }: EventGalleryProps) {
                 </Button>
 
                 {faceFilter && (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1 pl-1.5 pr-2.5 text-xs font-medium text-primary">
+                  <div className="inline-flex min-h-9 items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1 pl-1.5 pr-2 text-xs font-medium text-primary tabular-nums">
                     {faceFilter.previewUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={faceFilter.previewUrl}
                         alt="Sua foto de busca"
-                        className="h-5 w-5 rounded-full object-cover"
+                        className="h-6 w-6 rounded-full object-cover"
                       />
                     )}
                     <span>
@@ -356,7 +399,7 @@ export function EventGallery({ event }: EventGalleryProps) {
                       type="button"
                       onClick={clearFaceFilter}
                       aria-label="Limpar filtro facial"
-                      className="rounded-full p-0.5 hover:bg-primary/20 cursor-pointer"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-150 ease-out hover:bg-primary/20 cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -371,7 +414,7 @@ export function EventGallery({ event }: EventGalleryProps) {
               <button
                 type="button"
                 onClick={() => setSelectedAlbumId("")}
-                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-100 cursor-pointer ${
+                className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium tabular-nums transition-colors duration-150 ease-out cursor-pointer ${
                   selectedAlbumId === ""
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -384,7 +427,7 @@ export function EventGallery({ event }: EventGalleryProps) {
                   key={album.id}
                   type="button"
                   onClick={() => setSelectedAlbumId(album.id)}
-                  className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-100 cursor-pointer ${
+                  className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium tabular-nums transition-colors duration-150 ease-out cursor-pointer ${
                     selectedAlbumId === album.id
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -402,7 +445,7 @@ export function EventGallery({ event }: EventGalleryProps) {
               <button
                 type="button"
                 onClick={() => setSelectedTimeBucket("")}
-                className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors duration-100 cursor-pointer ${
+                className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3 py-1 text-[11px] font-medium transition-colors duration-150 ease-out cursor-pointer ${
                   selectedTimeBucket === ""
                     ? "border-primary bg-primary/15 text-primary"
                     : "border-border bg-card text-muted-foreground hover:text-foreground"
@@ -415,7 +458,7 @@ export function EventGallery({ event }: EventGalleryProps) {
                   key={b.id}
                   type="button"
                   onClick={() => setSelectedTimeBucket(b.id)}
-                  className={`shrink-0 rounded-full border px-3 py-1 font-mono text-[11px] font-medium tabular-nums transition-colors duration-100 cursor-pointer ${
+                  className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-3 py-1 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ease-out cursor-pointer ${
                     selectedTimeBucket === b.id
                       ? "border-primary bg-primary/15 text-primary"
                       : "border-border bg-card text-muted-foreground hover:text-foreground"
@@ -434,45 +477,71 @@ export function EventGallery({ event }: EventGalleryProps) {
         {isLoading ? (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {Array.from({ length: 10 }).map((_, idx) => (
-              <div
+              <Skeleton
                 key={idx}
-                className="aspect-[4/3] animate-pulse rounded-sm bg-secondary"
+                className="aspect-[4/3] w-full rounded-lg"
               />
             ))}
           </div>
         ) : error ? (
-          <p className="rounded border border-error/30 bg-error/15 p-4 text-sm text-error">
+          <div className="rounded-lg border border-error-border bg-error-subtle p-4 text-sm text-error">
             Erro ao carregar galeria. Tente recarregar a página.
-          </p>
-        ) : allPhotos.length === 0 ? (
-          <div className="rounded-md border border-border bg-card p-10 text-center text-sm text-muted-foreground space-y-3">
-            <p>
-              {faceFilter
-                ? "Nenhuma foto deste evento corresponde ao rosto enviado."
-                : "Nenhuma foto disponível para este filtro ainda."}
-            </p>
-            {faceFilter && (
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setFaceModalOpen(true)}
-                >
-                  <ScanFace className="h-4 w-4" />
-                  Tentar outra foto
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={clearFaceFilter}
-                >
-                  Limpar filtro facial
-                </Button>
-              </div>
-            )}
           </div>
+        ) : allPhotos.length === 0 ? (
+          <EmptyState
+            icon={
+              faceFilter ? (
+                <ScanFace className="h-5 w-5" />
+              ) : (
+                <Camera className="h-5 w-5" />
+              )
+            }
+            title={
+              faceFilter
+                ? "Nenhuma foto encontrada para este rosto"
+                : "Nenhuma foto disponível"
+            }
+            description={
+              faceFilter
+                ? "Não encontramos correspondências para a foto enviada. Tente outra selfie bem iluminada ou limpe o filtro."
+                : "Nenhuma foto disponível para este filtro no momento."
+            }
+            action={
+              faceFilter ? (
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    onClick={() => setFaceModalOpen(true)}
+                  >
+                    <ScanFace className="h-4 w-4" />
+                    Tentar outra foto
+                  </Button>
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="ghost"
+                    onClick={clearFaceFilter}
+                  >
+                    Limpar filtro facial
+                  </Button>
+                </div>
+              ) : selectedAlbumId || selectedTimeBucket ? (
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedAlbumId("");
+                    setSelectedTimeBucket("");
+                  }}
+                >
+                  Limpar filtros
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
           <div
             style={{
@@ -515,9 +584,14 @@ export function EventGallery({ event }: EventGalleryProps) {
         )}
 
         {isFetchingNextPage && (
-          <p className="py-4 text-center text-xs text-muted-foreground">
-            Carregando mais fotografias...
-          </p>
+          <div className="grid grid-cols-2 gap-2.5 pt-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {Array.from({ length: columns }).map((_, idx) => (
+              <Skeleton
+                key={idx}
+                className="aspect-[4/3] w-full rounded-lg"
+              />
+            ))}
+          </div>
         )}
       </div>
 
@@ -529,7 +603,7 @@ export function EventGallery({ event }: EventGalleryProps) {
         slides={lightboxSlides}
         plugins={[Zoom, Counter]}
         styles={{
-          container: { backgroundColor: "#090b0f" },
+          container: { backgroundColor: "#09090b" },
         }}
         on={{
           view: ({ index }) => {
@@ -550,21 +624,25 @@ export function EventGallery({ event }: EventGalleryProps) {
                 key="select-photo"
                 type="button"
                 onClick={() => handleTogglePhoto(activeLightboxPhoto)}
-                className={`yarl__button inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`yarl__button inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold tabular-nums transition-colors duration-150 ease-out cursor-pointer ${
                   isActiveLightboxSelected
-                    ? "bg-primary text-primary-foreground"
-                    : "border border-border bg-card text-foreground hover:bg-secondary"
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "border border-white/20 bg-white/10 text-white hover:bg-white/20"
                 }`}
               >
                 {isActiveLightboxSelected ? (
                   <>
-                    <Check className="h-3.5 w-3.5" />
-                    Selecionada ({formatBrl(activeLightboxPhoto.priceCents)})
+                    <Check className="h-4 w-4" />
+                    <span>
+                      Selecionada ({formatBrl(activeLightboxPhoto.priceCents)})
+                    </span>
                   </>
                 ) : (
                   <>
-                    <Plus className="h-3.5 w-3.5" />
-                    Selecionar ({formatBrl(activeLightboxPhoto.priceCents)})
+                    <Plus className="h-4 w-4" />
+                    <span>
+                      Selecionar ({formatBrl(activeLightboxPhoto.priceCents)})
+                    </span>
                   </>
                 )}
               </button>
@@ -574,15 +652,16 @@ export function EventGallery({ event }: EventGalleryProps) {
                 key="report-photo"
                 type="button"
                 title="Solicitar remoção desta foto (LGPD)"
+                aria-label="Solicitar remoção desta foto (LGPD)"
                 onClick={() => {
                   const id = activeLightboxPhoto.id;
                   setLightboxIndex(-1);
                   setTakedownTargetPhotoId(id);
                 }}
-                className="yarl__button inline-flex items-center gap-1 rounded border border-error/30 bg-error/15 px-2.5 py-1.5 text-xs font-medium text-error hover:bg-error/25 cursor-pointer"
+                className="yarl__button inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-error/40 bg-error/20 px-3 text-xs font-medium text-white transition-colors duration-150 ease-out hover:bg-error/30 cursor-pointer"
               >
-                <Flag className="h-3.5 w-3.5" />
-                Remover (LGPD)
+                <Flag className="h-4 w-4" />
+                <span className="hidden sm:inline">Remover (LGPD)</span>
               </button>
             ) : null,
             "close",
@@ -592,34 +671,35 @@ export function EventGallery({ event }: EventGalleryProps) {
 
       {/* Barra Flutuante do Carrinho */}
       {cartList.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 rounded-md border border-primary/50 bg-card px-3 py-2.5 text-foreground sm:px-4 sm:py-3">
+        <div className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 rounded-xl border border-border bg-card/95 px-3.5 py-2.5 text-foreground backdrop-blur-sm sm:px-4 sm:py-3">
           <div className="flex items-center justify-between gap-2 sm:gap-3">
-            <div className="flex min-w-0 items-center gap-2 text-sm">
-              <span className="inline-flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-xs font-semibold text-primary-foreground tabular-nums">
+            <div className="flex min-w-0 items-center gap-2.5 text-sm">
+              <span className="inline-flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-full bg-primary px-2 font-mono text-xs font-semibold text-primary-foreground tabular-nums">
                 {cartList.length}
               </span>
               <span className="truncate whitespace-nowrap text-xs sm:text-sm">
                 <span className="hidden text-muted-foreground sm:inline">
                   {cartList.length === 1 ? "foto" : "fotos"} ·{" "}
                 </span>
-                <strong className="font-mono text-primary tabular-nums">
+                <strong className="font-mono font-semibold text-primary tabular-nums">
                   {formatBrl(cartTotalCents)}
                 </strong>
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Button
-                size="sm"
+                type="button"
                 variant="outline"
                 onClick={() => setCartOpen(true)}
                 aria-label="Ver carrinho"
+                className="h-11 px-3 sm:px-4"
               >
-                <ShoppingBag className="h-3.5 w-3.5" />
+                <ShoppingBag className="h-4 w-4" />
                 <span className="hidden sm:inline">Carrinho</span>
               </Button>
               <Link
                 href="/checkout"
-                className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-3.5"
+                className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
               >
                 Finalizar Pix
               </Link>
@@ -628,234 +708,251 @@ export function EventGallery({ event }: EventGalleryProps) {
         </div>
       )}
 
-      {/* Modal de Revisão do Carrinho */}
-      {cartOpen && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
-          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-card p-6 shadow-2xl sm:rounded-2xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold">
-                Seu Carrinho ({cartList.length})
-              </h2>
-              <button
-                type="button"
-                onClick={() => setCartOpen(false)}
-                className="rounded-md p-1 hover:bg-accent cursor-pointer"
+      {/* Drawer de Revisão do Carrinho */}
+      <Modal
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        variant="drawer"
+        title={`Seu Carrinho (${cartList.length})`}
+        description={event.title}
+        icon={<ShoppingBag className="h-4 w-4" />}
+        closeDisabled={checkoutBusy}
+      >
+        <div className="flex min-h-full flex-col justify-between p-5">
+          <div className="divide-y divide-border">
+            {cartList.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 py-3 text-sm"
               >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="divide-y divide-border">
-              {cartList.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
-                >
-                  <div className="flex items-center gap-3">
-                    {item.thumbUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.thumbUrl}
-                        alt="Miniatura selecionada"
-                        className="h-12 w-16 rounded object-cover"
-                      />
-                    )}
-                    <div>
-                      <p className="font-medium">{formatBrl(item.priceCents)}</p>
-                      <p className="text-xs text-muted-foreground">
-                        Arquivo digital em alta resolução (sem marca d&apos;água)
-                      </p>
-                    </div>
+                <div className="flex min-w-0 items-center gap-3">
+                  {item.thumbUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.thumbUrl}
+                      alt="Miniatura selecionada"
+                      className="h-12 w-16 shrink-0 rounded-md object-cover bg-muted"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-mono font-semibold text-foreground tabular-nums">
+                      {formatBrl(item.priceCents)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Arquivo digital em alta resolução (sem marca d&apos;água)
+                    </p>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => removePhoto(item.id)}
-                  >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
                 </div>
-              ))}
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  aria-label="Remover foto do carrinho"
+                  onClick={() => removePhoto(item.id)}
+                >
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 space-y-4 border-t border-border pt-4">
+            <div className="flex items-center justify-between text-base font-semibold">
+              <span>Total</span>
+              <span className="font-mono text-primary tabular-nums">
+                {formatBrl(cartTotalCents)}
+              </span>
             </div>
 
-            <div className="mt-4 space-y-3 border-t border-border pt-4">
-              <div className="flex items-center justify-between text-base font-bold">
-                <span>Total</span>
-                <span>{formatBrl(cartTotalCents)}</span>
-              </div>
-
-              {checkoutStep === "review" ? (
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => {
-                      clearCart();
-                      setCartOpen(false);
-                    }}
-                  >
-                    Limpar carrinho
-                  </Button>
-                  <Button
-                    className="flex-1"
-                    onClick={() => {
-                      setCheckoutError(null);
-                      setCheckoutStep("form");
-                    }}
-                  >
-                    Pagar com Pix
-                  </Button>
-                </div>
-              ) : (
-                <form
-                  className="space-y-3"
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    setCheckoutError(null);
-                    setCheckoutBusy(true);
-                    try {
-                      const res = await fetch("/api/orders", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          eventId: event.id,
-                          photoIds: cartList.map((i) => i.id),
-                          buyerName,
-                          buyerEmail,
-                          buyerCpf,
-                          buyerPhone: buyerPhone || undefined,
-                          acceptedTerms,
-                        }),
-                      });
-                      const data = await res.json();
-                      if (!res.ok) {
-                        setCheckoutError(
-                          data.error || "Não foi possível gerar o Pix.",
-                        );
-                        setCheckoutBusy(false);
-                        return;
-                      }
-
-                      clearCart();
-                      setCartOpen(false);
-                      const qrParam = data.pixQrCodeBase64
-                        ? `&qr=${encodeURIComponent(data.pixQrCodeBase64)}`
-                        : "";
-                      router.push(
-                        `/pedido/${data.orderId}?token=${encodeURIComponent(data.accessToken)}${qrParam}`,
-                      );
-                    } catch {
-                      setCheckoutError("Erro de conexão ao finalizar pedido.");
-                      setCheckoutBusy(false);
-                    }
+            {checkoutStep === "review" ? (
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  className="flex-1"
+                  onClick={() => {
+                    clearCart();
+                    setCartOpen(false);
                   }}
                 >
+                  Limpar carrinho
+                </Button>
+                <Button
+                  type="button"
+                  size="lg"
+                  className="flex-1"
+                  onClick={() => {
+                    setCheckoutError(null);
+                    setCheckoutStep("form");
+                  }}
+                >
+                  Pagar com Pix
+                </Button>
+              </div>
+            ) : (
+              <form
+                className="space-y-3.5"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setCheckoutError(null);
+                  setCheckoutBusy(true);
+                  try {
+                    const res = await fetch("/api/orders", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        eventId: event.id,
+                        photoIds: cartList.map((i) => i.id),
+                        buyerName,
+                        buyerEmail,
+                        buyerCpf,
+                        buyerPhone: buyerPhone || undefined,
+                        acceptedTerms,
+                      }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                      setCheckoutError(
+                        data.error || "Não foi possível gerar o Pix.",
+                      );
+                      setCheckoutBusy(false);
+                      return;
+                    }
+
+                    clearCart();
+                    setCartOpen(false);
+                    const qrParam = data.pixQrCodeBase64
+                      ? `&qr=${encodeURIComponent(data.pixQrCodeBase64)}`
+                      : "";
+                    router.push(
+                      `/pedido/${data.orderId}?token=${encodeURIComponent(data.accessToken)}${qrParam}`,
+                    );
+                  } catch {
+                    setCheckoutError("Erro de conexão ao finalizar pedido.");
+                    setCheckoutBusy(false);
+                  }
+                }}
+              >
+                <div className="space-y-1.5">
+                  <Label htmlFor="buyerName">Nome completo</Label>
+                  <Input
+                    id="buyerName"
+                    required
+                    value={buyerName}
+                    onChange={(e) => setBuyerName(e.target.value)}
+                    placeholder="João da Silva"
+                    className="h-11 sm:h-10"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="buyerEmail">E-mail (para receber o link)</Label>
+                  <Input
+                    id="buyerEmail"
+                    type="email"
+                    required
+                    value={buyerEmail}
+                    onChange={(e) => setBuyerEmail(e.target.value)}
+                    placeholder="joao@exemplo.com"
+                    className="h-11 sm:h-10"
+                  />
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="buyerName">Nome completo</Label>
+                    <Label htmlFor="buyerCpf">CPF (para Pix)</Label>
                     <Input
-                      id="buyerName"
+                      id="buyerCpf"
                       required
-                      value={buyerName}
-                      onChange={(e) => setBuyerName(e.target.value)}
-                      placeholder="João da Silva"
+                      value={buyerCpf}
+                      onChange={(e) => setBuyerCpf(e.target.value)}
+                      placeholder="000.000.000-00"
+                      className="h-11 sm:h-10"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="buyerEmail">E-mail (para receber o link)</Label>
+                    <Label htmlFor="buyerPhone">WhatsApp (opcional)</Label>
                     <Input
-                      id="buyerEmail"
-                      type="email"
-                      required
-                      value={buyerEmail}
-                      onChange={(e) => setBuyerEmail(e.target.value)}
-                      placeholder="joao@exemplo.com"
+                      id="buyerPhone"
+                      value={buyerPhone}
+                      onChange={(e) => setBuyerPhone(e.target.value)}
+                      placeholder="(11) 99999-9999"
+                      className="h-11 sm:h-10"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="buyerCpf">CPF (para Pix)</Label>
-                      <Input
-                        id="buyerCpf"
-                        required
-                        value={buyerCpf}
-                        onChange={(e) => setBuyerCpf(e.target.value)}
-                        placeholder="000.000.000-00"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="buyerPhone">WhatsApp (opcional)</Label>
-                      <Input
-                        id="buyerPhone"
-                        value={buyerPhone}
-                        onChange={(e) => setBuyerPhone(e.target.value)}
-                        placeholder="(11) 99999-9999"
-                      />
-                    </div>
-                  </div>
-                  <label className="flex items-start gap-2 text-xs text-muted-foreground">
-                    <input
-                      type="checkbox"
-                      checked={acceptedTerms}
-                      onChange={(e) => setAcceptedTerms(e.target.checked)}
-                      className="mt-0.5"
-                      required
-                    />
-                    <span>
-                      Aceito os Termos de Uso da compra de arquivos digitais e a
-                      Política de Privacidade (versão configurável pré-Go-Live).
-                    </span>
-                  </label>
-                  {checkoutError && (
-                    <p className="rounded-md bg-red-50 p-2.5 text-xs text-red-700">
-                      {checkoutError}
-                    </p>
-                  )}
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setCheckoutStep("review")}
-                      disabled={checkoutBusy}
-                    >
-                      Voltar
-                    </Button>
-                    <Button
-                      type="submit"
-                      className="flex-1"
-                      disabled={checkoutBusy}
-                    >
-                      {checkoutBusy ? "Gerando Pix..." : "Gerar código Pix"}
-                    </Button>
-                  </div>
-                </form>
-              )}
-            </div>
+                </div>
+                <label className="flex cursor-pointer items-start gap-2.5 text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => setAcceptedTerms(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary"
+                    required
+                  />
+                  <span className="leading-relaxed">
+                    Aceito os Termos de Uso da compra de arquivos digitais e a
+                    Política de Privacidade (versão configurável pré-Go-Live).
+                  </span>
+                </label>
+                {checkoutError && (
+                  <p className="rounded-lg border border-error-border bg-error-subtle p-3.5 text-sm text-error">
+                    {checkoutError}
+                  </p>
+                )}
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    onClick={() => setCheckoutStep("review")}
+                    disabled={checkoutBusy}
+                  >
+                    Voltar
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="flex-1"
+                    disabled={checkoutBusy}
+                  >
+                    {checkoutBusy ? "Gerando Pix..." : "Gerar código Pix"}
+                  </Button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
-      )}
+      </Modal>
 
       {/* Modal de Conflito 1 Order = 1 Photographer */}
-      {conflictPrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-xl bg-card p-6 shadow-2xl">
-            <h3 className="text-lg font-bold">
-              Finalizar por fotógrafo / evento
-            </h3>
-            <p className="text-sm text-muted-foreground">
+      <Modal
+        open={Boolean(conflictPrompt)}
+        onClose={() => setConflictPrompt(null)}
+        variant="dialog"
+        title="Finalizar por fotógrafo / evento"
+      >
+        {conflictPrompt && (
+          <div className="space-y-4 p-5">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               Seu carrinho já possui fotos de{" "}
-              <strong>{conflictPrompt.currentEventTitle || "outro evento"}</strong>.
-              No MVP, cada pedido é pago diretamente a um fotógrafo via Pix Split.
-              Deseja limpar o carrinho anterior e selecionar esta foto?
+              <strong className="font-medium text-foreground">
+                {conflictPrompt.currentEventTitle || "outro evento"}
+              </strong>
+              . No MVP, cada pedido é pago diretamente a um fotógrafo via Pix
+              Split. Deseja limpar o carrinho anterior e selecionar esta foto?
             </p>
             <div className="flex gap-2">
               <Button
+                type="button"
                 variant="outline"
+                size="lg"
                 className="flex-1"
                 onClick={() => setConflictPrompt(null)}
               >
                 Manter anterior
               </Button>
               <Button
+                type="button"
+                size="lg"
                 className="flex-1"
                 onClick={() => {
                   replaceCartAndAdd(
@@ -879,14 +976,15 @@ export function EventGallery({ event }: EventGalleryProps) {
               </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
+
       {/* Rodapé LGPD / Takedown */}
-      <footer className="mx-auto mt-10 max-w-6xl border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">
+      <footer className="mx-auto mt-10 max-w-[1360px] border-t border-border px-4 py-6 text-center text-xs text-muted-foreground sm:px-6">
         <button
           type="button"
           onClick={() => setTakedownTargetPhotoId(null)}
-          className="inline-flex items-center gap-1.5 underline hover:text-foreground cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 underline underline-offset-4 transition-colors duration-150 ease-out hover:text-foreground cursor-pointer"
         >
           <Flag className="h-3.5 w-3.5" />
           Solicitar remoção de imagem (LGPD)

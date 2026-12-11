@@ -2,6 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
+  AlertCircle,
+  CheckCircle2,
+  FolderKanban,
   FolderUp,
   Lock,
   Pause,
@@ -22,6 +25,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -76,6 +80,27 @@ export interface EventDetailProps {
 type FilterTab = "all" | "active" | "done" | "duplicate" | "failed";
 const DOM_PAGE_LIMIT = 50;
 
+const uploadStatusLabels: Record<UploadItemStatus, string> = {
+  queued: "Na fila",
+  hashing: "Validando",
+  uploading: "Enviando",
+  done: "Enviada",
+  skipped_duplicate: "Duplicada",
+  failed: "Falhou",
+  rejected_local: "Rejeitada",
+};
+
+const serverBatchStatusLabels: Record<
+  string,
+  { label: string; variant: "secondary" | "success" | "warning" | "destructive" }
+> = {
+  pending: { label: "Pendente", variant: "secondary" },
+  uploading: { label: "Enviando", variant: "warning" },
+  processing: { label: "Processando", variant: "warning" },
+  completed: { label: "Concluído", variant: "success" },
+  failed: { label: "Com falhas", variant: "destructive" },
+};
+
 export function EventManager({
   event,
   storageConfigured,
@@ -102,7 +127,10 @@ export function EventManager({
     event.allowFaceSearch ?? true,
   );
   const [newAccessCode, setNewAccessCode] = useState("");
-  const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
+  const [settingsMsg, setSettingsMsg] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
   const [settingsBusy, setSettingsBusy] = useState(false);
 
   // Estado do Uploader em Massa
@@ -112,6 +140,7 @@ export function EventManager({
   const [visiblePage, setVisiblePage] = useState(1);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [retryingServer, setRetryingServer] = useState(false);
   const [activeBatchId, setActiveBatchId] = useState<string | null>(
     event.uploadBatches[0]?.id ?? null,
   );
@@ -343,7 +372,10 @@ export function EventManager({
     const normalized = priceBrl.replace(/\./g, "").replace(",", ".").trim();
     const priceCents = Math.round(Number(normalized) * 100);
     if (!Number.isFinite(priceCents) || priceCents <= 0) {
-      setSettingsMsg("Informe um preço válido maior que zero.");
+      setSettingsMsg({
+        type: "error",
+        text: "Informe um preço válido maior que zero.",
+      });
       return;
     }
 
@@ -362,18 +394,39 @@ export function EventManager({
       });
       const data = await res.json();
       if (!res.ok) {
-        setSettingsMsg(data.error || "Não foi possível salvar.");
+        setSettingsMsg({
+          type: "error",
+          text: data.error || "Não foi possível salvar.",
+        });
       } else {
         setNewAccessCode("");
-        setSettingsMsg("Alterações salvas com sucesso.");
+        setSettingsMsg({
+          type: "success",
+          text: "Alterações salvas com sucesso.",
+        });
         router.refresh();
       }
     } catch {
-      setSettingsMsg("Erro de conexão ao salvar configurações.");
+      setSettingsMsg({
+        type: "error",
+        text: "Erro de conexão ao salvar configurações.",
+      });
     } finally {
       setSettingsBusy(false);
     }
   }
+
+  const failedRetryableCount = useMemo(
+    () => queueItems.filter((i) => i.status === "failed").length,
+    [queueItems],
+  );
+
+  const serverBatchBadge = batchStatusData
+    ? (serverBatchStatusLabels[batchStatusData.batch.status] ?? {
+        label: batchStatusData.batch.status,
+        variant: "secondary" as const,
+      })
+    : null;
 
   return (
     <div className="space-y-6">
@@ -381,6 +434,7 @@ export function EventManager({
         <Button
           variant={activeTab === "upload" ? "default" : "outline"}
           size="sm"
+          className="min-h-11 sm:min-h-9"
           onClick={() => setActiveTab("upload")}
         >
           Upload em Massa
@@ -388,6 +442,7 @@ export function EventManager({
         <Button
           variant={activeTab === "albums" ? "default" : "outline"}
           size="sm"
+          className="min-h-11 tabular-nums sm:min-h-9"
           onClick={() => setActiveTab("albums")}
         >
           Subálbuns ({event.albums.length})
@@ -395,6 +450,7 @@ export function EventManager({
         <Button
           variant={activeTab === "settings" ? "default" : "outline"}
           size="sm"
+          className="min-h-11 sm:min-h-9"
           onClick={() => setActiveTab("settings")}
         >
           Configurações & Publicação
@@ -404,7 +460,7 @@ export function EventManager({
       {activeTab === "upload" && (
         <div className="space-y-4">
           {!storageConfigured && (
-            <div className="rounded border border-warning/30 bg-warning/15 p-4 text-xs text-warning">
+            <div className="rounded-lg border border-warning-border bg-warning-subtle p-4 text-xs text-warning">
               <strong>Cloudflare R2 ainda não configurado no `.env`:</strong>{" "}
               <span className="text-foreground/85">
                 você já pode selecionar ou arrastar pastas e testar a validação
@@ -428,7 +484,7 @@ export function EventManager({
                 evitar duplicatas e permitir retomada.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="albumSelect">Subálbum destino (opcional)</Label>
@@ -437,7 +493,7 @@ export function EventManager({
                     value={selectedAlbumId}
                     onChange={(e) => setSelectedAlbumId(e.target.value)}
                     disabled={isUploading}
-                    className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
+                    className="flex h-11 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10"
                   >
                     <option value="">Sem subálbum (raiz do evento)</option>
                     {event.albums.map((a) => (
@@ -467,6 +523,7 @@ export function EventManager({
                   <Button
                     type="button"
                     variant="outline"
+                    className="min-h-11 flex-1 sm:min-h-10 sm:flex-initial"
                     disabled={isUploading}
                     onClick={() => filesInputRef.current?.click()}
                   >
@@ -476,6 +533,7 @@ export function EventManager({
                   <Button
                     type="button"
                     variant="outline"
+                    className="min-h-11 flex-1 sm:min-h-10 sm:flex-initial"
                     disabled={isUploading}
                     onClick={() => folderInputRef.current?.click()}
                   >
@@ -499,34 +557,47 @@ export function EventManager({
                     handleFilesSelected(e.dataTransfer.files);
                   }
                 }}
-                className={`flex flex-col items-center justify-center gap-2 rounded border border-dashed p-6 text-center transition-colors ${
+                className={`flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center transition-colors duration-150 ease-out sm:p-8 ${
                   isDraggingOver
                     ? "border-primary bg-primary/10"
                     : "border-border bg-background hover:border-primary/50"
                 }`}
               >
-                <UploadCloud className="h-7 w-7 text-primary" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <UploadCloud className="h-5 w-5" />
+                </div>
                 <p className="text-sm font-medium text-foreground">
                   Arraste fotos ou pastas aqui para enviar em lote
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="max-w-md text-xs text-muted-foreground">
                   JPG, PNG ou WebP · Sem pré-visualização local para não travar o
                   navegador em lotes de milhares de arquivos
                 </p>
               </div>
 
               {queueItems.length > 0 && (
-                <div className="space-y-4 rounded-md border border-border p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="space-y-1 text-sm">
-                      <p className="font-medium">
-                        Progresso do lote: {stats.completedTotal} /{" "}
-                        {stats.total} ({stats.overallPct}%)
-                      </p>
+                <div className="space-y-4 rounded-xl border border-border bg-background p-4 sm:p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-foreground">
+                          Progresso do lote
+                        </p>
+                        <span className="font-mono text-sm font-semibold text-primary tabular-nums">
+                          {stats.overallPct}%
+                        </span>
+                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                          ({stats.completedTotal} / {stats.total})
+                        </span>
+                      </div>
                       <p className="text-xs text-muted-foreground">
-                        Enviadas: {stats.done} · Duplicadas puladas:{" "}
-                        {stats.duplicate} · Pendentes: {stats.queued} · Falhas:{" "}
-                        {stats.failed}
+                        {isUploading
+                          ? "Envio em andamento — mantenha esta aba aberta."
+                          : stats.failed > 0
+                            ? "Há arquivos com falha. Você pode retentar rapidamente abaixo."
+                            : stats.completedTotal === stats.total
+                              ? "Lote concluído com sucesso."
+                              : "Pronto para iniciar ou retomar o envio."}
                       </p>
                     </div>
 
@@ -536,25 +607,28 @@ export function EventManager({
                           {stats.queued > 0 && (
                             <Button
                               size="sm"
+                              className="min-h-11 sm:min-h-9"
                               onClick={() => void startUpload(false)}
                             >
                               <Play className="h-4 w-4" />
                               Iniciar / Retomar envio
                             </Button>
                           )}
-                          {queueItems.some((i) => i.status === "failed") && (
+                          {failedRetryableCount > 0 && (
                             <Button
                               size="sm"
                               variant="outline"
+                              className="min-h-11 border-error-border text-error hover:bg-error-subtle sm:min-h-9"
                               onClick={() => void startUpload(true)}
                             >
                               <RefreshCw className="h-4 w-4" />
-                              Tentar falhos
+                              Retentar falhas ({failedRetryableCount})
                             </Button>
                           )}
                           <Button
                             size="sm"
                             variant="ghost"
+                            className="min-h-11 sm:min-h-9"
                             onClick={() => setQueueItems([])}
                           >
                             Limpar lista
@@ -564,6 +638,7 @@ export function EventManager({
                         <Button
                           size="sm"
                           variant="destructive"
+                          className="min-h-11 sm:min-h-9"
                           onClick={handlePauseUpload}
                         >
                           <Pause className="h-4 w-4" />
@@ -573,24 +648,107 @@ export function EventManager({
                     </div>
                   </div>
 
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary">
+                  {/* Barra de progresso clara */}
+                  <div
+                    role="progressbar"
+                    aria-valuenow={stats.overallPct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Progresso do envio em lote"
+                    className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
+                  >
                     <div
-                      className="h-full bg-primary transition-all"
+                      className={`h-full transition-all duration-200 ease-out ${
+                        stats.failed > 0 && !isUploading
+                          ? "bg-warning"
+                          : stats.overallPct === 100
+                            ? "bg-success"
+                            : "bg-primary"
+                      }`}
                       style={{ width: `${stats.overallPct}%` }}
                     />
                   </div>
 
+                  {/* Contadores tabulares de resumo */}
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div className="rounded-lg border border-success-border bg-success-subtle px-3 py-2">
+                      <p className="text-[11px] font-medium text-success">
+                        Enviadas
+                      </p>
+                      <p className="mt-0.5 font-mono text-base font-semibold text-success tabular-nums">
+                        {stats.done}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-card px-3 py-2">
+                      <p className="text-[11px] font-medium text-muted-foreground">
+                        Pendentes / Ativas
+                      </p>
+                      <p className="mt-0.5 font-mono text-base font-semibold text-foreground tabular-nums">
+                        {stats.queued + stats.active}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-card px-3 py-2">
+                      <p className="text-[11px] font-medium text-muted-foreground">
+                        Duplicadas
+                      </p>
+                      <p className="mt-0.5 font-mono text-base font-semibold text-foreground tabular-nums">
+                        {stats.duplicate}
+                      </p>
+                    </div>
+                    <div
+                      className={`rounded-lg border px-3 py-2 ${
+                        stats.failed > 0
+                          ? "border-error-border bg-error-subtle"
+                          : "border-border bg-card"
+                      }`}
+                    >
+                      <p
+                        className={`text-[11px] font-medium ${
+                          stats.failed > 0
+                            ? "text-error"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        Falhas
+                      </p>
+                      <p
+                        className={`mt-0.5 font-mono text-base font-semibold tabular-nums ${
+                          stats.failed > 0 ? "text-error" : "text-foreground"
+                        }`}
+                      >
+                        {stats.failed}
+                      </p>
+                    </div>
+                  </div>
+
                   {uploadError && (
-                    <p className="rounded border border-error/30 bg-error/15 p-3 text-xs text-error">
-                      {uploadError}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-error-border bg-error-subtle p-3.5 text-xs text-error">
+                      <span className="flex items-center gap-2">
+                        <AlertCircle className="h-4 w-4 shrink-0" />
+                        {uploadError}
+                      </span>
+                      {!isUploading && failedRetryableCount > 0 && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="min-h-9 border-error-border bg-card text-error hover:bg-error-subtle"
+                          onClick={() => void startUpload(true)}
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" />
+                          Tentar novamente
+                        </Button>
+                      )}
+                    </div>
                   )}
 
                   <div className="flex flex-wrap gap-2 text-xs">
                     {(
                       [
                         ["all", `Todas (${stats.total})`],
-                        ["active", `Na fila/Enviando (${stats.queued + stats.active})`],
+                        [
+                          "active",
+                          `Na fila (${stats.queued + stats.active})`,
+                        ],
                         ["done", `Enviadas (${stats.done})`],
                         ["duplicate", `Duplicadas (${stats.duplicate})`],
                         ["failed", `Falhas (${stats.failed})`],
@@ -599,6 +757,7 @@ export function EventManager({
                       <Button
                         key={key}
                         size="sm"
+                        className="min-h-10 tabular-nums sm:min-h-9"
                         variant={filterTab === key ? "default" : "outline"}
                         onClick={() => {
                           setFilterTab(key);
@@ -610,50 +769,69 @@ export function EventManager({
                     ))}
                   </div>
 
-                  <div className="divide-y divide-border rounded-md border border-border text-xs">
-                    {visibleItems.map((item) => (
-                      <div
-                        key={item.clientId}
-                        className="flex items-center justify-between gap-3 px-3 py-2"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-medium">{item.filename}</p>
-                          <p className="text-muted-foreground">
-                            {(item.sizeBytes / (1024 * 1024)).toFixed(2)} MB
-                            {item.error ? ` · ${item.error}` : ""}
-                          </p>
+                  {visibleItems.length === 0 ? (
+                    <EmptyState
+                      title="Nenhum arquivo neste filtro"
+                      description="Selecione outra aba acima para visualizar os demais itens do lote."
+                      className="py-8"
+                    />
+                  ) : (
+                    <div className="divide-y divide-border rounded-xl border border-border bg-card text-xs">
+                      {visibleItems.map((item) => (
+                        <div
+                          key={item.clientId}
+                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors duration-150 hover:bg-secondary/40"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-medium text-foreground">
+                              {item.filename}
+                            </p>
+                            <p className="truncate text-muted-foreground tabular-nums">
+                              {(item.sizeBytes / (1024 * 1024)).toFixed(2)} MB
+                              {item.error ? (
+                                <span className="text-error">
+                                  {" "}
+                                  · {item.error}
+                                </span>
+                              ) : null}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span className="w-10 text-right font-mono text-muted-foreground tabular-nums">
+                              {item.progress}%
+                            </span>
+                            <Badge
+                              variant={
+                                item.status === "done" ||
+                                item.status === "skipped_duplicate"
+                                  ? "success"
+                                  : item.status === "failed" ||
+                                      item.status === "rejected_local"
+                                    ? "destructive"
+                                    : item.status === "uploading" ||
+                                        item.status === "hashing"
+                                      ? "warning"
+                                      : "secondary"
+                              }
+                            >
+                              {uploadStatusLabels[item.status] ?? item.status}
+                            </Badge>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="w-10 text-right tabular-nums">
-                            {item.progress}%
-                          </span>
-                          <Badge
-                            variant={
-                              item.status === "done" ||
-                              item.status === "skipped_duplicate"
-                                ? "success"
-                                : item.status === "failed" ||
-                                    item.status === "rejected_local"
-                                  ? "destructive"
-                                  : "secondary"
-                            }
-                          >
-                            {item.status}
-                          </Badge>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
 
                   {totalPages > 1 && (
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="font-mono tabular-nums">
                         Página {visiblePage} de {totalPages}
                       </span>
                       <div className="flex gap-2">
                         <Button
                           size="sm"
                           variant="outline"
+                          className="min-h-11 sm:min-h-9"
                           disabled={visiblePage <= 1}
                           onClick={() => setVisiblePage((p) => p - 1)}
                         >
@@ -662,6 +840,7 @@ export function EventManager({
                         <Button
                           size="sm"
                           variant="outline"
+                          className="min-h-11 sm:min-h-9"
                           disabled={visiblePage >= totalPages}
                           onClick={() => setVisiblePage((p) => p + 1)}
                         >
@@ -673,34 +852,62 @@ export function EventManager({
                 </div>
               )}
 
-              {batchStatusData && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-secondary/50 p-4 text-xs">
-                  <div>
-                    <p className="font-semibold">
-                      Status do último lote no servidor ({batchStatusData.batch.status}):
-                    </p>
-                    <p className="mt-1 text-muted-foreground">
-                      Enviadas p/ R2: {batchStatusData.counts.uploaded ?? 0} · Em
-                      processamento: {batchStatusData.counts.processing ?? 0} ·
-                      Prontas: {batchStatusData.counts.ready ?? 0} · Falhas:{" "}
-                      {(batchStatusData.counts.failed ?? 0) +
-                        (batchStatusData.counts.rejected ?? 0)}
+              {batchStatusData && serverBatchBadge && (
+                <div className="flex flex-col gap-3 rounded-xl border border-border bg-secondary/60 p-4 text-xs sm:flex-row sm:items-center sm:justify-between">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-semibold text-foreground">
+                        Processamento do último lote no servidor
+                      </p>
+                      <Badge variant={serverBatchBadge.variant}>
+                        {serverBatchBadge.label}
+                      </Badge>
+                    </div>
+                    <p className="text-muted-foreground tabular-nums">
+                      Enviadas p/ R2:{" "}
+                      <strong className="font-mono text-foreground">
+                        {batchStatusData.counts.uploaded ?? 0}
+                      </strong>{" "}
+                      · Em processamento:{" "}
+                      <strong className="font-mono text-foreground">
+                        {batchStatusData.counts.processing ?? 0}
+                      </strong>{" "}
+                      · Prontas:{" "}
+                      <strong className="font-mono text-success">
+                        {batchStatusData.counts.ready ?? 0}
+                      </strong>{" "}
+                      · Falhas:{" "}
+                      <strong className="font-mono text-error">
+                        {(batchStatusData.counts.failed ?? 0) +
+                          (batchStatusData.counts.rejected ?? 0)}
+                      </strong>
                     </p>
                   </div>
                   {(batchStatusData.counts.failed ?? 0) > 0 && (
                     <Button
                       size="sm"
                       variant="outline"
+                      className="min-h-11 sm:min-h-9"
+                      disabled={retryingServer}
                       onClick={async () => {
-                        await fetch(
-                          `/api/uploads/batches/${batchStatusData.batch.id}/retry-failed`,
-                          { method: "POST" },
-                        );
-                        router.refresh();
+                        setRetryingServer(true);
+                        try {
+                          await fetch(
+                            `/api/uploads/batches/${batchStatusData.batch.id}/retry-failed`,
+                            { method: "POST" },
+                          );
+                          router.refresh();
+                        } finally {
+                          setRetryingServer(false);
+                        }
                       }}
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      Reprocessar falhos no servidor
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${retryingServer ? "animate-spin" : ""}`}
+                      />
+                      {retryingServer
+                        ? "Reprocessando..."
+                        : "Reprocessar falhos no servidor"}
                     </Button>
                   )}
                 </div>
@@ -720,45 +927,60 @@ export function EventManager({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <form onSubmit={handleCreateAlbum} className="flex gap-2">
+            <form
+              onSubmit={handleCreateAlbum}
+              className="flex flex-col gap-2 sm:flex-row"
+            >
               <Input
                 value={newAlbumName}
                 onChange={(e) => setNewAlbumName(e.target.value)}
                 placeholder="Ex.: Quadra 1 — Manhã (08h–10h)"
+                className="h-11 sm:h-10"
                 required
               />
-              <Button type="submit" disabled={albumBusy}>
+              <Button
+                type="submit"
+                disabled={albumBusy}
+                className="min-h-11 shrink-0 sm:min-h-10"
+              >
                 <Plus className="h-4 w-4" />
                 Adicionar
               </Button>
             </form>
 
             {albumError && (
-              <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-                {albumError}
-              </p>
+              <div className="flex items-center gap-2 rounded-lg border border-error-border bg-error-subtle p-3.5 text-sm text-error">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{albumError}</span>
+              </div>
             )}
 
             {event.albums.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Nenhum subálbum criado ainda.
-              </p>
+              <EmptyState
+                icon={<FolderKanban className="h-5 w-5" />}
+                title="Nenhum subálbum criado ainda"
+                description="Crie subálbuns por categoria, quadra ou horário para agilizar a navegação dos participantes."
+              />
             ) : (
-              <div className="divide-y divide-border rounded-md border border-border">
+              <div className="divide-y divide-border rounded-xl border border-border bg-card">
                 {event.albums.map((album) => (
                   <div
                     key={album.id}
-                    className="flex items-center justify-between px-4 py-3 text-sm"
+                    className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors duration-150 hover:bg-secondary/40"
                   >
-                    <div>
-                      <span className="font-medium">{album.name}</span>
-                      <span className="ml-2 text-xs text-muted-foreground">
-                        ({album.photoCount} fotos)
+                    <div className="min-w-0">
+                      <span className="font-medium text-foreground">
+                        {album.name}
+                      </span>
+                      <span className="ml-2 font-mono text-xs text-muted-foreground tabular-nums">
+                        ({album.photoCount}{" "}
+                        {album.photoCount === 1 ? "foto" : "fotos"})
                       </span>
                     </div>
                     <Button
-                      size="sm"
+                      size="icon"
                       variant="ghost"
+                      aria-label={`Remover subálbum ${album.name}`}
                       disabled={albumBusy}
                       onClick={() => void handleDeleteAlbum(album.id)}
                     >
@@ -792,7 +1014,7 @@ export function EventManager({
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
                     disabled={event.status === "removed"}
-                    className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
+                    className="flex h-11 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10"
                   >
                     <option value="draft">Rascunho</option>
                     <option value="published">Publicado</option>
@@ -806,24 +1028,29 @@ export function EventManager({
                     id="editPrice"
                     value={priceBrl}
                     onChange={(e) => setPriceBrl(e.target.value)}
+                    className="h-11 font-mono tabular-nums sm:h-10"
                   />
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-md border border-border p-4">
-                <label className="flex items-center gap-2 text-sm font-medium">
+              <div className="space-y-3 rounded-xl border border-border bg-background p-4">
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
                   <input
                     type="checkbox"
                     checked={isPrivate}
                     disabled={event.hasMinorsDeclared}
                     onChange={(e) => setIsPrivate(e.target.checked)}
+                    className="h-4 w-4 accent-primary"
                   />
-                  <Lock className="h-4 w-4" />
-                  <span>Galeria privada protegida por senha (`noindex`)</span>
+                  <Lock className="h-4 w-4 shrink-0 text-warning" />
+                  <span>
+                    Galeria privada protegida por senha (
+                    <code className="font-mono text-xs">noindex</code>)
+                  </span>
                 </label>
 
                 {isPrivate && (
-                  <div className="space-y-2">
+                  <div className="space-y-2 pl-6">
                     <Label htmlFor="newAccessCode">
                       Nova senha de acesso (deixe em branco para manter a atual)
                     </Label>
@@ -832,24 +1059,27 @@ export function EventManager({
                       value={newAccessCode}
                       onChange={(e) => setNewAccessCode(e.target.value)}
                       placeholder="Mínimo 4 caracteres"
+                      className="h-11 font-mono sm:h-10"
                     />
                   </div>
                 )}
 
-                <label className="flex items-start gap-2 pt-2 text-sm">
+                <label className="flex cursor-pointer items-start gap-2.5 pt-2 text-sm text-foreground">
                   <input
                     type="checkbox"
                     checked={allowFaceSearch}
                     onChange={(e) => setAllowFaceSearch(e.target.checked)}
-                    className="mt-0.5"
+                    className="mt-0.5 h-4 w-4 accent-primary"
                   />
                   <span>
                     <span className="font-medium">
                       Permitir busca por reconhecimento facial neste evento
                     </span>
                     {event.hasMinorsDeclared && (
-                      <span className="block text-xs text-muted-foreground">
-                        Atenção: este evento possui menores declarados (LGPD Art. 14). Mantenha ativo apenas com autorização expressa dos responsáveis.
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                        Atenção: este evento possui menores declarados (LGPD Art.
+                        14). Mantenha ativo apenas com autorização expressa dos
+                        responsáveis.
                       </span>
                     )}
                   </span>
@@ -857,12 +1087,28 @@ export function EventManager({
               </div>
 
               {settingsMsg && (
-                <p className="rounded-md bg-secondary p-3 text-sm">
-                  {settingsMsg}
-                </p>
+                <div
+                  className={`flex items-center gap-2 rounded-lg border p-3.5 text-sm ${
+                    settingsMsg.type === "success"
+                      ? "border-success-border bg-success-subtle text-success"
+                      : "border-error-border bg-error-subtle text-error"
+                  }`}
+                >
+                  {settingsMsg.type === "success" ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                  )}
+                  <span>{settingsMsg.text}</span>
+                </div>
               )}
 
-              <Button type="submit" disabled={settingsBusy}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full sm:w-auto"
+                disabled={settingsBusy}
+              >
                 {settingsBusy ? "Salvando..." : "Salvar configurações"}
               </Button>
             </form>

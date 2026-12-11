@@ -100,7 +100,7 @@ export default function PainelNovoEventoPage() {
         <div className="mb-5">
           <Link
             href="/painel/eventos"
-            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Voltar para Gerenciamento de Eventos
@@ -196,13 +196,13 @@ export default function PainelNovoEventoPage() {
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="w-full rounded-lg border border-input bg-card px-3.5 py-2.5 text-sm text-foreground transition-colors duration-150 ease-out placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
                   placeholder="Informações úteis para os atletas encontrarem suas fotos..."
                 />
               </div>
 
               {/* Aviso de Retenção 90 dias */}
-              <div className="flex items-start gap-2.5 rounded border border-border bg-secondary/50 p-3.5 text-xs text-muted-foreground">
+              <div className="flex items-start gap-2.5 rounded-xl border border-border bg-secondary/60 p-3.5 text-xs text-muted-foreground">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                 <span>
                   <strong className="text-foreground">
@@ -215,13 +215,13 @@ export default function PainelNovoEventoPage() {
               </div>
 
               {/* Privacidade */}
-              <div className="space-y-3 rounded border border-border bg-background p-4">
-                <label className="flex items-center gap-2.5 text-sm font-medium">
+              <div className="space-y-3 rounded-xl border border-border bg-background p-4">
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
                   <input
                     type="checkbox"
                     checked={isPrivate}
                     onChange={(e) => setIsPrivate(e.target.checked)}
-                    className="accent-primary"
+                    className="h-4 w-4 accent-primary"
                   />
                   <span className="inline-flex items-center gap-1.5">
                     <Lock className="h-3.5 w-3.5 text-warning" />
@@ -242,12 +242,12 @@ export default function PainelNovoEventoPage() {
                       value={accessCode}
                       onChange={(e) => setAccessCode(e.target.value)}
                       placeholder="Ex.: ARENA2026"
-                      className="font-mono"
+                      className="h-11 font-mono sm:h-10"
                     />
                   </div>
                 )}
 
-                <label className="flex items-start gap-2.5 text-xs text-muted-foreground">
+                <label className="flex cursor-pointer items-start gap-2.5 text-xs text-muted-foreground">
                   <input
                     type="checkbox"
                     checked={hasMinorsDeclared}
@@ -256,7 +256,7 @@ export default function PainelNovoEventoPage() {
                       setHasMinorsDeclared(checked);
                       if (checked) setIsPrivate(true);
                     }}
-                    className="mt-0.5 accent-primary"
+                    className="mt-0.5 h-4 w-4 accent-primary"
                   />
                   <span>
                     Este evento possui participação de menores de idade (ativa
@@ -267,14 +267,14 @@ export default function PainelNovoEventoPage() {
               </div>
 
               {/* Declaração Obrigatória (ConsentRecords) */}
-              <label className="flex items-start gap-2.5 rounded border border-warning/30 bg-warning/15 p-3.5 text-xs text-warning">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-warning-border bg-warning-subtle p-3.5 text-xs text-warning">
                 <input
                   type="checkbox"
                   checked={confirmedMinorsDeclaration}
                   onChange={(e) =>
                     setConfirmedMinorsDeclaration(e.target.checked)
                   }
-                  className="mt-0.5 accent-primary"
+                  className="mt-0.5 h-4 w-4 accent-primary"
                   required
                 />
                 <span className="text-foreground/90">
@@ -289,7 +289,7 @@ export default function PainelNovoEventoPage() {
               </label>
 
               {error && (
-                <p className="rounded border border-error/30 bg-error/15 p-3 text-xs text-error">
+                <p className="rounded-lg border border-error-border bg-error-subtle p-3.5 text-xs text-error">
                   {error}
                 </p>
               )}

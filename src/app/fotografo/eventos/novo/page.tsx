@@ -91,21 +91,27 @@ export default function NewEventPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <div className="mb-6 flex items-center justify-between">
-        <Link href="/fotografo" className="text-sm underline">
-          ← Voltar para Área do Fotógrafo
-        </Link>
-      </div>
+    <div className="min-h-screen bg-background text-foreground">
+      <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+        <div className="mb-5 flex items-center justify-between">
+          <Link
+            href="/fotografo"
+            className="inline-flex min-h-10 items-center text-xs text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
+          >
+            ← Voltar para Área do Fotógrafo
+          </Link>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Criar Novo Evento</CardTitle>
-          <CardDescription>
-            O evento nasce em rascunho para você organizar os subálbuns e subir
-            as fotos antes de publicar.
-          </CardDescription>
-        </CardHeader>
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-serif text-2xl">
+              Criar Novo Evento
+            </CardTitle>
+            <CardDescription>
+              O evento nasce em rascunho para você organizar os subálbuns e subir
+              as fotos antes de publicar.
+            </CardDescription>
+          </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
@@ -162,6 +168,7 @@ export default function NewEventPage() {
                   value={priceBrl}
                   onChange={(e) => setPriceBrl(e.target.value)}
                   placeholder="20,00"
+                  className="font-mono tabular-nums"
                 />
               </div>
               <div className="space-y-2">
@@ -182,23 +189,27 @@ export default function NewEventPage() {
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full rounded-lg border border-input bg-card px-3.5 py-2.5 text-sm text-foreground transition-colors duration-150 ease-out placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
                 placeholder="Informações úteis para os participantes encontrarem suas fotos..."
               />
             </div>
 
-            <div className="space-y-3 rounded-md border border-border bg-secondary/40 p-4">
-              <label className="flex items-center gap-2 text-sm font-medium">
+            <div className="space-y-3 rounded-xl border border-border bg-background p-4">
+              <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
                 <input
                   type="checkbox"
                   checked={isPrivate}
                   onChange={(e) => setIsPrivate(e.target.checked)}
+                  className="h-4 w-4 accent-primary"
                 />
-                <span>Galeria privada protegida por senha (`noindex`)</span>
+                <span>
+                  Galeria privada protegida por senha (
+                  <code className="font-mono text-xs">noindex</code>)
+                </span>
               </label>
 
               {isPrivate && (
-                <div className="space-y-2">
+                <div className="space-y-2 pl-6">
                   <Label htmlFor="accessCode">
                     Senha / Código de acesso da galeria (mín. 4 caracteres)
                   </Label>
@@ -209,11 +220,12 @@ export default function NewEventPage() {
                     value={accessCode}
                     onChange={(e) => setAccessCode(e.target.value)}
                     placeholder="Ex.: ARENA2026"
+                    className="font-mono"
                   />
                 </div>
               )}
 
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex cursor-pointer items-start gap-2.5 text-xs text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={hasMinorsDeclared}
@@ -222,23 +234,25 @@ export default function NewEventPage() {
                     setHasMinorsDeclared(checked);
                     if (checked) setIsPrivate(true);
                   }}
+                  className="mt-0.5 h-4 w-4 accent-primary"
                 />
                 <span>
                   Este evento possui participação de menores de idade (ativa
-                  obrigatoriamente galeria privada + `noindex`)
+                  obrigatoriamente galeria privada +{" "}
+                  <code className="font-mono">noindex</code>)
                 </span>
               </label>
             </div>
 
-            <label className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-warning-border bg-warning-subtle p-3.5 text-xs text-warning">
               <input
                 type="checkbox"
                 checked={confirmedMinorsDeclaration}
                 onChange={(e) => setConfirmedMinorsDeclaration(e.target.checked)}
-                className="mt-0.5"
+                className="mt-0.5 h-4 w-4 accent-primary"
                 required
               />
-              <span>
+              <span className="text-foreground/90">
                 Declaro que este evento não consiste em evento escolar/infantil
                 aberto ao público sem autorização formal e que possuo autoria e
                 autorização para captação e comercialização das fotografias.
@@ -246,17 +260,23 @@ export default function NewEventPage() {
             </label>
 
             {error && (
-              <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+              <p className="rounded-lg border border-error-border bg-error-subtle p-3.5 text-xs text-error">
                 {error}
               </p>
             )}
 
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full font-semibold"
+              disabled={loading}
+            >
               {loading ? "Criando evento..." : "Criar evento e ir para upload"}
             </Button>
           </form>
         </CardContent>
       </Card>
-    </main>
+      </main>
+    </div>
   );
 }

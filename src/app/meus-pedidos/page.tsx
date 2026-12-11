@@ -1,8 +1,9 @@
 "use client";
 
-import { MailCheck } from "lucide-react";
+import { ArrowLeft, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { PublicHeader } from "@/components/public-header";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -49,52 +50,69 @@ export default function MeusPedidosPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md space-y-6 px-4 py-12">
-      <Link href="/" className="inline-block text-sm underline">
-        ← Voltar para eventos
-      </Link>
+    <div className="min-h-screen bg-background text-foreground">
+      <PublicHeader activeRoute="orders" />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Reenviar meus pedidos</CardTitle>
-          <CardDescription>
-            Informe o e-mail usado na compra para receber novamente os links de
-            download das suas fotos.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="resend-email">E-mail da compra</Label>
-              <Input
-                id="resend-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="seu@email.com"
-              />
-            </div>
+      <main className="mx-auto max-w-md space-y-5 px-4 py-6 sm:space-y-6 sm:py-12">
+        <Link
+          href="/eventos"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          <span>Voltar para eventos</span>
+        </Link>
 
-            {error && (
-              <p className="rounded-md bg-destructive/10 p-3 text-xs text-destructive">
-                {error}
-              </p>
-            )}
-
-            {feedback && (
-              <div className="flex items-start gap-2 rounded border border-success/30 bg-success/15 p-3 text-xs text-success">
-                <MailCheck className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{feedback}</span>
+        <Card>
+          <CardHeader>
+            <CardTitle>Reenviar meus pedidos</CardTitle>
+            <CardDescription>
+              Informe o e-mail usado na compra para receber novamente os links
+              de download das suas fotos.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="resend-email">E-mail da compra</Label>
+                <Input
+                  id="resend-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="seu@email.com"
+                  className="h-11"
+                />
               </div>
-            )}
 
-            <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? "Enviando..." : "Enviar links por e-mail"}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </main>
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-error-border bg-error-subtle p-3.5 text-xs text-error"
+                >
+                  {error}
+                </p>
+              )}
+
+              {feedback && (
+                <div className="flex items-start gap-2.5 rounded-lg border border-success-border bg-success-subtle p-3.5 text-xs leading-relaxed text-success">
+                  <MailCheck className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{feedback}</span>
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                size="lg"
+                className="h-11 w-full font-semibold"
+                disabled={submitting}
+              >
+                {submitting ? "Enviando..." : "Enviar links por e-mail"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
   );
 }

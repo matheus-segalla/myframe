@@ -17,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { env } from "@/lib/env";
 import { getSessionPhotographerOrAdmin } from "@/modules/auth";
 import { listPhotographerEvents } from "@/modules/catalog";
@@ -60,23 +61,19 @@ export default async function PainelFotografoPage({
       <div className="min-h-screen bg-background text-foreground">
         <PhotographerHeader activeRoute="dashboard" />
         <main className="mx-auto max-w-[1360px] px-4 py-12 sm:px-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Nenhum fotógrafo cadastrado ainda</CardTitle>
-              <CardDescription>
-                Use a Central de Visão Global do Admin para acompanhar novos
-                cadastros assim que existirem.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+          <EmptyState
+            icon={<FolderKanban className="h-5 w-5" />}
+            title="Nenhum fotógrafo cadastrado ainda"
+            description="Use a Central de Visão Global do Admin para acompanhar novos cadastros assim que existirem."
+            action={
               <Link
                 href="/admin/visao-global"
-                className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground"
+                className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-xs font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90"
               >
                 Voltar para Visão Global
               </Link>
-            </CardContent>
-          </Card>
+            }
+          />
         </main>
       </div>
     );
@@ -115,19 +112,19 @@ export default async function PainelFotografoPage({
           </div>
 
           {profile.status === "active" && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
               <Link
                 href="/painel/eventos"
-                className="inline-flex h-9 items-center gap-2 rounded border border-border bg-secondary px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-4 text-xs font-medium text-foreground transition-colors duration-150 ease-out hover:bg-accent sm:h-10 sm:flex-initial"
               >
-                <FolderKanban className="h-3.5 w-3.5" />
+                <FolderKanban className="h-4 w-4" />
                 Gerenciar eventos
               </Link>
               <Link
                 href="/painel/eventos/novo"
-                className="inline-flex h-9 items-center gap-2 rounded bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90 sm:h-10 sm:flex-initial"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
                 Novo evento
               </Link>
             </div>
@@ -155,7 +152,7 @@ export default async function PainelFotografoPage({
           {profile.status !== "active" && (
             <CardContent>
               {profile.status === "pending_approval" && (
-                <div className="flex items-start gap-2.5 rounded border border-warning/30 bg-warning/15 p-4 text-xs text-warning">
+                <div className="flex items-start gap-2.5 rounded-lg border border-warning-border bg-warning-subtle p-4 text-xs text-warning">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <div>
                     <p className="font-semibold">
@@ -171,7 +168,7 @@ export default async function PainelFotografoPage({
                 </div>
               )}
               {profile.status === "suspended" && (
-                <div className="flex items-start gap-2.5 rounded border border-error/30 bg-error/15 p-4 text-xs text-error">
+                <div className="flex items-start gap-2.5 rounded-lg border border-error-border bg-error-subtle p-4 text-xs text-error">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
                     Sua conta está suspensa. Entre em contato com o suporte.
@@ -200,20 +197,27 @@ export default async function PainelFotografoPage({
                 </div>
                 <Link
                   href="/painel/eventos"
-                  className="text-xs font-medium text-primary hover:underline"
+                  className="inline-flex min-h-9 items-center text-xs font-medium text-primary tabular-nums transition-colors duration-150 ease-out hover:underline"
                 >
                   Ver todos ({events.length})
                 </Link>
               </div>
 
               {events.length === 0 ? (
-                <Card>
-                  <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                    Você ainda não criou nenhum evento. Clique em{" "}
-                    <strong className="text-foreground">Novo evento</strong> para
-                    começar.
-                  </CardContent>
-                </Card>
+                <EmptyState
+                  icon={<FolderKanban className="h-5 w-5" />}
+                  title="Você ainda não criou nenhum evento"
+                  description="Crie seu primeiro evento para organizar subálbuns, enviar fotos em lote e começar a vender."
+                  action={
+                    <Link
+                      href="/painel/eventos/novo"
+                      className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-xs font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Novo evento
+                    </Link>
+                  }
+                />
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {events.slice(0, 6).map((ev) => {
@@ -222,7 +226,7 @@ export default async function PainelFotografoPage({
                     return (
                       <Card
                         key={ev.id}
-                        className="flex flex-col justify-between transition-colors hover:border-primary/50"
+                        className="flex flex-col justify-between transition-colors duration-150 ease-out hover:border-primary/50"
                       >
                         <CardHeader className="pb-3">
                           <div className="flex items-start justify-between gap-2">
@@ -233,7 +237,7 @@ export default async function PainelFotografoPage({
                           </div>
                           <CardDescription className="text-xs">
                             {ev.locationCity}/{ev.locationState} ·{" "}
-                            <span className="font-mono text-primary tabular-nums">
+                            <span className="font-mono font-semibold text-primary tabular-nums">
                               {formatCurrency(ev.defaultPhotoPriceCents)}
                             </span>
                             {ev.isPrivate ? " · Privado" : ""}
@@ -260,13 +264,13 @@ export default async function PainelFotografoPage({
                           <div className="flex flex-wrap gap-2 border-t border-border pt-3">
                             <Link
                               href={`/painel/eventos/${ev.id}`}
-                              className="inline-flex h-8 flex-1 items-center justify-center rounded border border-border bg-secondary px-3 text-xs font-medium text-foreground hover:bg-accent"
+                              className="inline-flex h-11 flex-1 items-center justify-center rounded-lg border border-border bg-secondary px-3 text-xs font-medium text-foreground transition-colors duration-150 ease-out hover:bg-accent sm:h-9"
                             >
                               Gerenciar
                             </Link>
                             <Link
                               href={`/painel/eventos/${ev.id}/upload`}
-                              className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90 sm:h-9"
                             >
                               <UploadCloud className="h-3.5 w-3.5" />
                               Upload

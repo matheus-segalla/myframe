@@ -49,27 +49,43 @@ export default async function PainelEventoDetailPage({
           <div className="space-y-2">
             <Link
               href="/painel/eventos"
-              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Voltar para Gerenciamento de Eventos
             </Link>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-serif text-2xl font-semibold sm:text-3xl">
+              <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
                 {event.title}
               </h1>
               <Badge
-                variant={event.status === "published" ? "success" : "secondary"}
+                variant={
+                  event.status === "published"
+                    ? "success"
+                    : event.status === "archived"
+                      ? "warning"
+                      : event.status === "removed"
+                        ? "destructive"
+                        : "secondary"
+                }
               >
-                {event.status}
+                {event.status === "published"
+                  ? "Publicado"
+                  : event.status === "archived"
+                    ? "Arquivado"
+                    : event.status === "removed"
+                      ? "Removido"
+                      : "Rascunho"}
               </Badge>
               {event.isPrivate && <Badge variant="warning">Privado</Badge>}
             </div>
             <p className="text-xs text-muted-foreground sm:text-sm">
               {event.locationCity}/{event.locationState} ·{" "}
-              {new Date(event.eventDate).toLocaleDateString("pt-BR", {
-                timeZone: "UTC",
-              })}{" "}
+              <span className="font-mono tabular-nums">
+                {new Date(event.eventDate).toLocaleDateString("pt-BR", {
+                  timeZone: "UTC",
+                })}
+              </span>{" "}
               ·{" "}
               <span className="font-mono tabular-nums">
                 {event._count.photos} fotos
@@ -83,7 +99,7 @@ export default async function PainelEventoDetailPage({
 
           <Link
             href={`/painel/eventos/${event.id}/upload`}
-            className="inline-flex h-10 items-center gap-2 rounded bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90 sm:h-10 sm:w-auto"
           >
             <UploadCloud className="h-4 w-4" />
             Upload em lote

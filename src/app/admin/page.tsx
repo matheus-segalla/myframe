@@ -24,37 +24,37 @@ export default async function AdminPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-card">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-primary text-primary-foreground">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <ShieldCheck className="h-4 w-4" />
             </span>
-            <div>
-              <span className="font-serif text-lg font-semibold tracking-tight">
+            <div className="min-w-0">
+              <span className="block font-serif text-lg font-semibold tracking-tight">
                 MYFRAME Admin
               </span>
-              <p className="font-mono text-[11px] text-muted-foreground">
+              <p className="truncate font-mono text-[11px] text-muted-foreground">
                 {session.user.email}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-xs sm:text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-xs sm:gap-3 sm:text-sm">
             <Link
               href="/admin/visao-global"
-              className="inline-flex h-8 items-center rounded-lg border border-primary/30 bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/15"
+              className="inline-flex h-11 items-center rounded-lg border border-primary/30 bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors duration-150 ease-out hover:bg-primary/15 sm:h-9"
             >
               Visão Global
             </Link>
             <Link
               href="/"
-              className="text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex min-h-11 items-center px-1.5 text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground sm:min-h-9"
             >
               Vitrine Pública
             </Link>
             <Link
               href="/painel"
-              className="text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex min-h-11 items-center px-1.5 text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground sm:min-h-9"
             >
               Painel Fotógrafo
             </Link>
@@ -143,7 +143,7 @@ export default async function AdminPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <pre className="overflow-x-auto rounded border border-border bg-secondary p-4 font-mono text-xs text-foreground">
+            <pre className="overflow-x-auto rounded-xl border border-border bg-secondary p-4 font-mono text-xs text-foreground">
               {JSON.stringify(settings, null, 2)}
             </pre>
           </CardContent>

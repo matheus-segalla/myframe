@@ -1,12 +1,14 @@
 "use client";
 
-import { Flag, X } from "lucide-react";
+import { Flag } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Modal } from "@/components/ui/modal";
 
 interface TakedownModalProps {
+  open?: boolean;
   eventId: string;
   eventTitle: string;
   initialPhotoId: string | null;
@@ -15,6 +17,7 @@ interface TakedownModalProps {
 }
 
 export function TakedownModal({
+  open = true,
   eventId,
   eventTitle,
   initialPhotoId,
@@ -71,41 +74,34 @@ export function TakedownModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-6 shadow-2xl">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Flag className="h-4 w-4 text-destructive" />
-            <h2 className="text-base font-bold">
-              Solicitar remoção de imagem (LGPD)
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1 hover:bg-accent cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <p className="mb-4 text-xs text-muted-foreground">
-          Evento: <strong>{eventTitle}</strong>. Se você aparece em uma foto e
+    <Modal
+      open={open}
+      onClose={onClose}
+      variant="dialog"
+      title="Solicitar remoção de imagem (LGPD)"
+      description={eventTitle}
+      icon={<Flag className="h-4 w-4" />}
+      closeDisabled={busy}
+    >
+      <div className="space-y-4 p-5">
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Se você aparece em uma foto de{" "}
+          <strong className="font-medium text-foreground">{eventTitle}</strong> e
           deseja solicitar a remoção da galeria pública, preencha os dados
           abaixo (sem necessidade de cadastro).
         </p>
 
         {successMessage ? (
           <div className="space-y-4">
-            <div className="rounded border border-success/30 bg-success/15 p-4 text-xs text-success">
+            <div className="rounded-lg border border-success-border bg-success-subtle p-4 text-sm text-success">
               {successMessage}
             </div>
-            <Button type="button" className="w-full" onClick={onClose}>
+            <Button type="button" size="lg" className="w-full" onClick={onClose}>
               Fechar
             </Button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             {!initialPhotoId && availablePhotos.length > 0 && (
               <div className="space-y-1.5">
                 <Label htmlFor="takedown-photo">Foto a ser removida</Label>
@@ -113,7 +109,7 @@ export function TakedownModal({
                   id="takedown-photo"
                   value={photoId}
                   onChange={(e) => setPhotoId(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                  className="flex h-11 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 sm:h-10"
                   required
                 >
                   {availablePhotos.map((p, idx) => (
@@ -133,6 +129,7 @@ export function TakedownModal({
                 value={requesterName}
                 onChange={(e) => setRequesterName(e.target.value)}
                 placeholder="Nome do titular"
+                className="h-11 sm:h-10"
               />
             </div>
 
@@ -146,6 +143,7 @@ export function TakedownModal({
                   value={requesterEmail}
                   onChange={(e) => setRequesterEmail(e.target.value)}
                   placeholder="seu@email.com"
+                  className="h-11 sm:h-10"
                 />
               </div>
               <div className="space-y-1.5">
@@ -155,6 +153,7 @@ export function TakedownModal({
                   value={requesterPhone}
                   onChange={(e) => setRequesterPhone(e.target.value)}
                   placeholder="(11) 99999-9999"
+                  className="h-11 sm:h-10"
                 />
               </div>
             </div>
@@ -173,7 +172,7 @@ export function TakedownModal({
                       | "other",
                   )
                 }
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                className="flex h-11 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 sm:h-10"
               >
                 <option value="image_rights">
                   Direito de imagem / revogação de uso (LGPD)
@@ -188,13 +187,16 @@ export function TakedownModal({
               </select>
             </div>
 
-            <label className="flex items-center gap-2 text-xs">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-secondary/60 p-3 text-xs text-foreground">
               <input
                 type="checkbox"
                 checked={isMinorRelated || reason === "minor_privacy"}
                 onChange={(e) => setIsMinorRelated(e.target.checked)}
+                className="h-4 w-4 shrink-0 rounded border-input accent-primary"
               />
-              <span>A imagem envolve criança ou adolescente (menor de 18 anos)</span>
+              <span>
+                A imagem envolve criança ou adolescente (menor de 18 anos)
+              </span>
             </label>
 
             <div className="space-y-1.5">
@@ -205,12 +207,12 @@ export function TakedownModal({
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder="Descreva brevemente o contexto para agilizar a análise..."
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                className="flex w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm text-foreground transition-colors duration-150 ease-out placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
               />
             </div>
 
             {error && (
-              <p className="rounded-md bg-destructive/10 p-2.5 text-xs text-destructive">
+              <p className="rounded-lg border border-error-border bg-error-subtle p-3.5 text-sm text-error">
                 {error}
               </p>
             )}
@@ -219,6 +221,7 @@ export function TakedownModal({
               <Button
                 type="button"
                 variant="outline"
+                size="lg"
                 onClick={onClose}
                 disabled={busy}
               >
@@ -227,6 +230,7 @@ export function TakedownModal({
               <Button
                 type="submit"
                 variant="destructive"
+                size="lg"
                 className="flex-1"
                 disabled={busy || !photoId}
               >
@@ -236,6 +240,6 @@ export function TakedownModal({
           </form>
         )}
       </div>
-    </div>
+    </Modal>
   );
 }

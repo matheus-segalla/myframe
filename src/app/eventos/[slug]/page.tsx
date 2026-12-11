@@ -90,11 +90,11 @@ export default async function PublicEventPage({
       <PublicHeader activeRoute="events" />
 
       <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-[1360px] space-y-3 px-4 py-6 sm:px-6">
+        <div className="mx-auto max-w-[1360px] space-y-3 px-4 py-6 sm:px-6 sm:py-8">
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <Link
               href="/eventos"
-              className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg transition-colors duration-150 ease-out hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Todos os eventos
@@ -115,19 +115,20 @@ export default async function PublicEventPage({
               <MapPin className="h-4 w-4" />
               {event.locationCity}/{event.locationState}
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
               <CalendarDays className="h-4 w-4" />
               {new Date(event.eventDate).toLocaleDateString("pt-BR", {
                 timeZone: "UTC",
               })}
             </span>
             <Badge variant="outline" className="font-mono tabular-nums">
-              {event.totalReadyPhotos} fotos
+              {event.totalReadyPhotos}{" "}
+              {event.totalReadyPhotos === 1 ? "foto" : "fotos"}
             </Badge>
           </div>
 
           {event.description && (
-            <p className="max-w-3xl text-sm text-muted-foreground">
+            <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
               {event.description}
             </p>
           )}

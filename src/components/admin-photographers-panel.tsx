@@ -1,8 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertCircle, RefreshCw, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface PhotographerRow {
   id: string;
@@ -32,7 +35,9 @@ const statusLabels: Record<
 export function AdminPhotographersPanel() {
   const queryClient = useQueryClient();
 
-  const { data, isLoading, error } = useQuery<{ photographers: PhotographerRow[] }>({
+  const { data, isLoading, error, refetch } = useQuery<{
+    photographers: PhotographerRow[];
+  }>({
     queryKey: ["admin-photographers"],
     queryFn: async () => {
       const res = await fetch("/api/admin/photographers");
@@ -63,14 +68,31 @@ export function AdminPhotographersPanel() {
   });
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">Carregando fotógrafos...</p>;
+    return (
+      <div className="space-y-3">
+        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="h-20 w-full rounded-xl" />
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <p className="text-sm text-destructive">
-        Erro ao carregar lista de fotógrafos.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-error-border bg-error-subtle p-3.5 text-sm text-error">
+        <span className="flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          Erro ao carregar lista de fotógrafos.
+        </span>
+        <Button
+          size="sm"
+          variant="outline"
+          className="min-h-10 border-error-border bg-card text-error hover:bg-error-subtle sm:min-h-9"
+          onClick={() => void refetch()}
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Tentar novamente
+        </Button>
+      </div>
     );
   }
 
@@ -78,9 +100,11 @@ export function AdminPhotographersPanel() {
 
   if (list.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Nenhum fotógrafo cadastrado ainda.
-      </p>
+      <EmptyState
+        icon={<Users className="h-5 w-5" />}
+        title="Nenhum fotógrafo cadastrado ainda"
+        description="Novas solicitações de cadastro de fotógrafos aparecerão aqui para aprovação."
+      />
     );
   }
 
@@ -91,16 +115,22 @@ export function AdminPhotographersPanel() {
         return (
           <div
             key={p.id}
-            className="flex flex-col gap-3 rounded-md border border-border p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-xl border border-border bg-background p-4 transition-colors duration-150 hover:bg-secondary/40 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{p.displayName}</span>
+                <span className="font-medium text-foreground">
+                  {p.displayName}
+                </span>
                 <Badge variant={badge.variant}>{badge.label}</Badge>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {p.user.name} · {p.user.email} · {p.city || "-"}/{p.state || "-"} ·
-                Comissão: {(p.commissionRateBps / 100).toFixed(2)}%
+              <p className="break-words text-xs text-muted-foreground">
+                {p.user.name} ·{" "}
+                <span className="font-mono">{p.user.email}</span> ·{" "}
+                {p.city || "-"}/{p.state || "-"} · Comissão:{" "}
+                <span className="font-mono text-foreground tabular-nums">
+                  {(p.commissionRateBps / 100).toFixed(2)}%
+                </span>
               </p>
             </div>
 
@@ -108,6 +138,7 @@ export function AdminPhotographersPanel() {
               {p.status !== "active" && (
                 <Button
                   size="sm"
+                  className="min-h-11 flex-1 sm:min-h-9 sm:flex-initial"
                   disabled={updateStatus.isPending}
                   onClick={() =>
                     updateStatus.mutate({ id: p.id, status: "active" })
@@ -120,6 +151,7 @@ export function AdminPhotographersPanel() {
                 <Button
                   size="sm"
                   variant="destructive"
+                  className="min-h-11 flex-1 sm:min-h-9 sm:flex-initial"
                   disabled={updateStatus.isPending}
                   onClick={() =>
                     updateStatus.mutate({ id: p.id, status: "suspended" })

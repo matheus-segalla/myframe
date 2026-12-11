@@ -11,6 +11,7 @@ import {
 import { PhotographerHeader } from "@/components/photographer-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { getSessionPhotographerOrAdmin } from "@/modules/auth";
 import { listPhotographerEvents } from "@/modules/catalog";
 
@@ -47,11 +48,11 @@ export default async function PainelEventosPage({
       <div className="min-h-screen bg-background text-foreground">
         <PhotographerHeader activeRoute="events" />
         <main className="mx-auto max-w-[1360px] px-4 py-12 sm:px-6">
-          <Card>
-            <CardContent className="py-10 text-center text-sm text-muted-foreground">
-              Nenhum perfil de fotógrafo encontrado para exibir.
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={<FolderKanban className="h-5 w-5" />}
+            title="Nenhum perfil de fotógrafo encontrado"
+            description="Não encontramos um perfil de fotógrafo vinculado para exibir eventos."
+          />
         </main>
       </div>
     );
@@ -80,7 +81,7 @@ export default async function PainelEventosPage({
           {profile.status === "active" && (
             <Link
               href="/painel/eventos/novo"
-              className="inline-flex h-10 items-center gap-2 rounded bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90 sm:h-10 sm:w-auto"
             >
               <Plus className="h-4 w-4" />
               Criar novo evento
@@ -89,19 +90,28 @@ export default async function PainelEventosPage({
         </div>
 
         {profile.status !== "active" && !isAdminGlobalView ? (
-          <Card>
-            <CardContent className="py-10 text-center text-sm text-muted-foreground">
-              Sua conta precisa estar ativa para gerenciar eventos.
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={<Lock className="h-5 w-5" />}
+            title="Conta aguardando ativação"
+            description="Sua conta precisa estar ativa para criar e gerenciar eventos na plataforma."
+          />
         ) : events.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center text-sm text-muted-foreground">
-              Nenhum evento cadastrado ainda. Clique em{" "}
-              <strong className="text-foreground">Criar novo evento</strong> para
-              publicar sua primeira cobertura.
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={<FolderKanban className="h-5 w-5" />}
+            title="Nenhum evento cadastrado ainda"
+            description="Crie seu primeiro evento para configurar subálbuns, preço único e enviar sua cobertura fotográfica."
+            action={
+              profile.status === "active" ? (
+                <Link
+                  href="/painel/eventos/novo"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-xs font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90"
+                >
+                  <Plus className="h-4 w-4" />
+                  Criar novo evento
+                </Link>
+              ) : undefined
+            }
+          />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((ev) => {
@@ -110,7 +120,7 @@ export default async function PainelEventosPage({
               return (
                 <Card
                   key={ev.id}
-                  className="flex flex-col justify-between transition-colors hover:border-primary/50"
+                  className="flex flex-col justify-between transition-colors duration-150 ease-out hover:border-primary/50"
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
@@ -157,13 +167,13 @@ export default async function PainelEventosPage({
                     <div className="flex flex-wrap gap-2 border-t border-border pt-3">
                       <Link
                         href={`/painel/eventos/${ev.id}`}
-                        className="inline-flex h-8 flex-1 items-center justify-center rounded border border-border bg-secondary px-3 text-xs font-medium text-foreground hover:bg-accent"
+                        className="inline-flex h-11 flex-1 items-center justify-center rounded-lg border border-border bg-secondary px-3 text-xs font-medium text-foreground transition-colors duration-150 ease-out hover:bg-accent sm:h-9"
                       >
                         Subálbuns & Config
                       </Link>
                       <Link
                         href={`/painel/eventos/${ev.id}/upload`}
-                        className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                        className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90 sm:h-9"
                       >
                         <UploadCloud className="h-3.5 w-3.5" />
                         Upload em lote
@@ -173,9 +183,9 @@ export default async function PainelEventosPage({
                     {ev.status === "published" && (
                       <Link
                         href={`/eventos/${ev.slug}`}
-                        className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+                        className="inline-flex min-h-9 items-center gap-1 text-xs text-primary transition-colors duration-150 ease-out hover:underline"
                       >
-                        <ExternalLink className="h-3 w-3" />
+                        <ExternalLink className="h-3.5 w-3.5" />
                         Abrir galeria pública
                       </Link>
                     )}

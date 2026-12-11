@@ -11,6 +11,7 @@ import {
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { listPublishedPublicEvents } from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
@@ -35,18 +36,18 @@ export default async function HomePage({
       <PublicHeader activeRoute="home" />
 
       {/* Hero Editorial */}
-      <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-indigo-50/70 via-card to-card">
+      <section className="border-b border-border bg-card">
         <div className="mx-auto max-w-[1360px] px-4 py-12 sm:px-6 sm:py-20">
           <div className="max-w-3xl space-y-6">
-            <Badge variant="outline" className="border-primary/20 bg-primary/8 text-primary">
+            <Badge variant="secondary">
               Marketplace Regional de Fotografia
             </Badge>
 
-            <h1 className="font-serif text-[32px] font-semibold leading-[38px] tracking-[-0.02em] text-foreground sm:text-[56px] sm:leading-[62px] sm:tracking-[-0.025em]">
+            <h1 className="font-serif text-[32px] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-[52px]">
               Cada momento merece ser encontrado.
             </h1>
 
-            <p className="max-w-2xl text-base leading-6 text-muted-foreground">
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               Explore galerias de corridas, ciclismo e eventos regionais sem
               cadastro obrigatório. Filtre por subálbum ou horário exato da
               largada e baixe o original em alta resolução na hora via Pix.
@@ -64,12 +65,12 @@ export default async function HomePage({
                   name="q"
                   defaultValue={q ?? ""}
                   placeholder="Buscar por nome do evento, cidade ou modalidade..."
-                  className="h-12 w-full rounded-xl border border-input bg-card pl-10 pr-4 text-sm text-foreground shadow-xs transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+                  className="h-12 w-full rounded-lg border border-input bg-background pl-10 pr-4 text-sm text-foreground transition-colors duration-150 ease-out placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
                 />
               </div>
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 cursor-pointer"
+                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer"
               >
                 Encontrar minhas fotos
                 <ArrowRight className="h-4 w-4" />
@@ -77,7 +78,7 @@ export default async function HomePage({
             </form>
 
             {/* Pilares rápidos */}
-            <div className="grid grid-cols-1 gap-3 pt-4 text-xs text-muted-foreground sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 pt-3 text-xs text-muted-foreground sm:grid-cols-3">
               <div className="flex items-center gap-2">
                 <Zap className="h-4 w-4 shrink-0 text-primary" />
                 <span>Pix instantâneo com liberação automática</span>
@@ -99,7 +100,7 @@ export default async function HomePage({
       <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               {q ? `Resultados para "${q}"` : "Eventos em destaque"}
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -108,7 +109,7 @@ export default async function HomePage({
           </div>
           <Link
             href="/eventos"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-primary transition-colors duration-150 ease-out hover:underline sm:min-h-0"
           >
             Ver todos os eventos
             <ArrowRight className="h-4 w-4" />
@@ -116,32 +117,38 @@ export default async function HomePage({
         </div>
 
         {events.length === 0 ? (
-          <div className="rounded-xl border border-border bg-card p-10 text-center shadow-sm">
-            <p className="text-sm text-muted-foreground">
-              Nenhum evento público publicado encontrado no momento.
-            </p>
-            <Link
-              href="/eventos"
-              className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
-            >
-              Limpar filtros e explorar descoberta
-            </Link>
-          </div>
+          <EmptyState
+            icon={<Camera className="h-5 w-5" />}
+            title="Nenhum evento público encontrado"
+            description={
+              q
+                ? `Não localizamos galerias para "${q}". Tente outro termo ou explore todos os eventos disponíveis.`
+                : "Nenhuma galeria pública publicada no momento. Volte em breve ou explore a descoberta."
+            }
+            action={
+              <Link
+                href="/eventos"
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-secondary"
+              >
+                Explorar descoberta
+              </Link>
+            }
+          />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((ev) => (
               <Link
                 key={ev.id}
                 href={`/eventos/${ev.slug}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors duration-150 ease-out hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
                   {ev.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={ev.coverUrl}
                       alt={ev.title}
-                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                      className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.02]"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
@@ -149,7 +156,10 @@ export default async function HomePage({
                     </div>
                   )}
                   <div className="absolute right-3 top-3">
-                    <Badge className="bg-card/95 text-foreground border border-border/80 shadow-xs backdrop-blur-xs tabular-nums">
+                    <Badge
+                      variant="secondary"
+                      className="border-border/80 bg-card/90 text-foreground backdrop-blur-xs tabular-nums"
+                    >
                       {ev.photoCount} {ev.photoCount === 1 ? "foto" : "fotos"}
                     </Badge>
                   </div>
@@ -157,11 +167,11 @@ export default async function HomePage({
 
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                   <div className="space-y-2">
-                    <h3 className="text-lg font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                    <h3 className="text-base font-semibold leading-snug text-foreground transition-colors duration-150 ease-out group-hover:text-primary sm:text-lg">
                       {ev.title}
                     </h3>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 tabular-nums">
                         <CalendarDays className="h-3.5 w-3.5" />
                         {new Date(ev.eventDate).toLocaleDateString("pt-BR", {
                           timeZone: "UTC",
@@ -176,7 +186,10 @@ export default async function HomePage({
 
                   <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
                     <span className="truncate text-muted-foreground">
-                      Por <strong className="text-foreground">{ev.photographerName}</strong>
+                      Por{" "}
+                      <strong className="font-medium text-foreground">
+                        {ev.photographerName}
+                      </strong>
                     </span>
                     <span className="font-mono font-semibold text-primary tabular-nums">
                       {formatBrl(ev.defaultPhotoPriceCents)}
@@ -189,14 +202,14 @@ export default async function HomePage({
         )}
 
         {/* Chamada para Fotógrafos */}
-        <section className="mt-16 rounded-2xl border border-border/80 bg-gradient-to-br from-card via-card to-indigo-50/50 p-6 shadow-sm sm:p-10">
+        <section className="mt-16 rounded-xl border border-border bg-card p-6 sm:p-10">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div className="max-w-xl space-y-2">
+            <div className="max-w-xl space-y-2.5">
               <Badge variant="success">Para Fotógrafos</Badge>
-              <h2 className="font-serif text-2xl font-semibold text-foreground sm:text-3xl">
+              <h2 className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 Publique milhares de fotos sem travar o navegador.
               </h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-relaxed text-muted-foreground">
                 Upload em lote com retomada automática, marca d&apos;água
                 queimada nos pixels, checkout mobile ultra-rápido e repasse
                 direto via Pix Split.
@@ -205,13 +218,13 @@ export default async function HomePage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/cadastro-fotografo"
-                className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+                className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Cadastrar como fotógrafo
               </Link>
               <Link
                 href="/fotografo"
-                className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground shadow-2xs transition-colors hover:bg-secondary"
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Acessar painel
               </Link>

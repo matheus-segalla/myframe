@@ -3,6 +3,9 @@ import { CalendarDays, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
 import { listPublishedPublicEvents } from "@/modules/catalog";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +46,7 @@ export default async function EventosDiscoveryPage({
 
       <main className="mx-auto w-full max-w-[1360px] flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-12">
         <div className="space-y-2">
-          <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
             Descoberta de Eventos
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -53,54 +56,54 @@ export default async function EventosDiscoveryPage({
         </div>
 
         {/* Barra de Filtros */}
-        <section className="space-y-4 rounded-xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
+        <section className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
           <form
             action="/eventos"
             method="GET"
             className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12"
           >
             <div className="relative lg:col-span-5">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
                 name="q"
                 defaultValue={q ?? ""}
                 placeholder="Nome do evento ou modalidade..."
-                className="h-10 w-full rounded-lg border border-input bg-card pl-9 pr-3 text-sm text-foreground shadow-2xs transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+                className="h-11 pl-10 sm:h-10"
               />
             </div>
 
             <div className="relative lg:col-span-3">
-              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
+              <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
                 name="city"
                 defaultValue={city ?? ""}
                 placeholder="Cidade (ex.: São Paulo)"
-                className="h-10 w-full rounded-lg border border-input bg-card pl-9 pr-3 text-sm text-foreground shadow-2xs transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+                className="h-11 pl-10 sm:h-10"
               />
             </div>
 
             <div className="relative lg:col-span-2">
-              <input
+              <Input
                 name="date"
                 type="date"
                 defaultValue={date ?? ""}
                 aria-label="Data do evento"
-                className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-2xs transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+                className="h-11 sm:h-10"
               />
             </div>
 
             <div className="flex gap-2 lg:col-span-2">
-              <button
+              <Button
                 type="submit"
-                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 cursor-pointer"
+                className="h-11 flex-1 sm:h-10"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 Filtrar
-              </button>
+              </Button>
               {hasFilters && (
                 <Link
                   href="/eventos"
-                  className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-secondary px-3 text-xs text-muted-foreground hover:text-foreground"
+                  className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-secondary px-3.5 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground sm:h-10"
                 >
                   Limpar
                 </Link>
@@ -117,7 +120,7 @@ export default async function EventosDiscoveryPage({
                 <Link
                   key={mod}
                   href={isActive ? "/eventos" : `/eventos?q=${encodeURIComponent(mod)}`}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`inline-flex min-h-9 items-center rounded-full border px-3.5 py-1 text-xs font-medium transition-colors duration-150 ease-out ${
                     isActive
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-secondary text-muted-foreground hover:text-foreground"
@@ -133,38 +136,42 @@ export default async function EventosDiscoveryPage({
         {/* Resultados */}
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>
-            <strong className="text-foreground tabular-nums">{events.length}</strong>{" "}
+            <strong className="font-mono font-semibold text-foreground tabular-nums">
+              {events.length}
+            </strong>{" "}
             {events.length === 1 ? "evento encontrado" : "eventos encontrados"}
           </span>
         </div>
 
         {events.length === 0 ? (
-          <div className="rounded-xl border border-border bg-card p-12 text-center shadow-sm">
-            <p className="text-sm text-muted-foreground">
-              Nenhum evento corresponde aos filtros selecionados.
-            </p>
-            <Link
-              href="/eventos"
-              className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
-            >
-              Ver todos os eventos publicados
-            </Link>
-          </div>
+          <EmptyState
+            icon={<Search className="h-5 w-5" />}
+            title="Nenhum evento encontrado"
+            description="Nenhum evento corresponde aos filtros selecionados. Tente ajustar a busca ou limpar os filtros."
+            action={
+              <Link
+                href="/eventos"
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-secondary"
+              >
+                Ver todos os eventos publicados
+              </Link>
+            }
+          />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((ev) => (
               <Link
                 key={ev.id}
                 href={`/eventos/${ev.slug}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors duration-150 ease-out hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
                   {ev.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={ev.coverUrl}
                       alt={ev.title}
-                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                      className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.02]"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
@@ -172,7 +179,10 @@ export default async function EventosDiscoveryPage({
                     </div>
                   )}
                   <div className="absolute right-3 top-3">
-                    <Badge className="border border-border/80 bg-card/95 text-foreground shadow-xs backdrop-blur-xs tabular-nums">
+                    <Badge
+                      variant="secondary"
+                      className="border-border/80 bg-card/90 text-foreground backdrop-blur-xs tabular-nums"
+                    >
                       {ev.photoCount} {ev.photoCount === 1 ? "foto" : "fotos"}
                     </Badge>
                   </div>
@@ -180,11 +190,11 @@ export default async function EventosDiscoveryPage({
 
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                   <div className="space-y-2">
-                    <h2 className="text-lg font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                    <h2 className="text-base font-semibold leading-snug text-foreground transition-colors duration-150 ease-out group-hover:text-primary sm:text-lg">
                       {ev.title}
                     </h2>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 tabular-nums">
                         <CalendarDays className="h-3.5 w-3.5" />
                         {new Date(ev.eventDate).toLocaleDateString("pt-BR", {
                           timeZone: "UTC",
@@ -199,7 +209,10 @@ export default async function EventosDiscoveryPage({
 
                   <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
                     <span className="truncate text-muted-foreground">
-                      Por <strong className="text-foreground">{ev.photographerName}</strong>
+                      Por{" "}
+                      <strong className="font-medium text-foreground">
+                        {ev.photographerName}
+                      </strong>
                     </span>
                     <span className="font-mono font-semibold text-primary tabular-nums">
                       {formatBrl(ev.defaultPhotoPriceCents)}

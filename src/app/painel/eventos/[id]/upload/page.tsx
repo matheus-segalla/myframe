@@ -31,19 +31,33 @@ export default async function PainelEventoUploadPage({
         <div className="space-y-2">
           <Link
             href={`/painel/eventos/${event.id}`}
-            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Voltar para {event.title}
           </Link>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-serif text-2xl font-semibold sm:text-3xl">
+            <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
               Upload em Lote — {event.title}
             </h1>
             <Badge
-              variant={event.status === "published" ? "success" : "secondary"}
+              variant={
+                event.status === "published"
+                  ? "success"
+                  : event.status === "archived"
+                    ? "warning"
+                    : event.status === "removed"
+                      ? "destructive"
+                      : "secondary"
+              }
             >
-              {event.status}
+              {event.status === "published"
+                ? "Publicado"
+                : event.status === "archived"
+                  ? "Arquivado"
+                  : event.status === "removed"
+                    ? "Removido"
+                    : "Rascunho"}
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground sm:text-sm">

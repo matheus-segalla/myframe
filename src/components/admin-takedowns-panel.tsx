@@ -1,10 +1,19 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Trash2, XCircle } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  XCircle,
+} from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface TakedownItem {
   id: string;
@@ -29,7 +38,10 @@ interface TakedownItem {
 
 export function AdminTakedownsPanel() {
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   const { data, isLoading, error, refetch } = useQuery<{
     requests: TakedownItem[];
@@ -44,7 +56,7 @@ export function AdminTakedownsPanel() {
 
   async function handleResolve(id: string, action: "remove" | "reject") {
     setBusyId(id);
-    setActionMsg(null);
+    setActionFeedback(null);
     try {
       const res = await fetch(`/api/admin/takedowns/${id}/resolve`, {
         method: "POST",
@@ -55,14 +67,19 @@ export function AdminTakedownsPanel() {
       if (!res.ok) {
         throw new Error(payload.error || "Falha ao processar takedown.");
       }
-      setActionMsg(
-        action === "remove"
-          ? `Foto removida (${payload.cdnPurged ? "CDN purgada" : payload.purgeNote || "local"}).`
-          : "Solicitação indeferida.",
-      );
+      setActionFeedback({
+        type: "success",
+        text:
+          action === "remove"
+            ? `Foto removida (${payload.cdnPurged ? "CDN purgada" : payload.purgeNote || "local"}).`
+            : "Solicitação indeferida.",
+      });
       await refetch();
     } catch (err) {
-      setActionMsg(err instanceof Error ? err.message : "Erro ao resolver.");
+      setActionFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Erro ao resolver.",
+      });
     } finally {
       setBusyId(null);
     }
@@ -70,17 +87,30 @@ export function AdminTakedownsPanel() {
 
   if (isLoading) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Carregando fila de remoção LGPD...
-      </p>
+      <div className="space-y-3">
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full rounded-xl" />
+      </div>
     );
   }
 
   if (error) {
     return (
-      <p className="text-sm text-destructive">
-        {error instanceof Error ? error.message : "Erro ao carregar fila."}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-error-border bg-error-subtle p-3.5 text-sm text-error">
+        <span className="flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          {error instanceof Error ? error.message : "Erro ao carregar fila."}
+        </span>
+        <Button
+          size="sm"
+          variant="outline"
+          className="min-h-10 border-error-border bg-card text-error hover:bg-error-subtle sm:min-h-9"
+          onClick={() => void refetch()}
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Tentar novamente
+        </Button>
+      </div>
     );
   }
 
@@ -88,41 +118,56 @@ export function AdminTakedownsPanel() {
 
   if (requests.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Nenhuma solicitação de remoção registrada.
-      </p>
+      <EmptyState
+        icon={<ShieldCheck className="h-5 w-5" />}
+        title="Nenhuma solicitação de remoção registrada"
+        description="Pedidos de takedown LGPD aparecerão aqui com prioridade visual para casos envolvendo menores."
+      />
     );
   }
 
   return (
     <div className="space-y-3">
-      {actionMsg && (
-        <div className="rounded-md bg-secondary p-3 text-xs font-medium">
-          {actionMsg}
+      {actionFeedback && (
+        <div
+          className={`flex items-center gap-2 rounded-lg border p-3.5 text-xs font-medium ${
+            actionFeedback.type === "success"
+              ? "border-success-border bg-success-subtle text-success"
+              : "border-error-border bg-error-subtle text-error"
+          }`}
+        >
+          {actionFeedback.type === "success" ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+          ) : (
+            <AlertCircle className="h-4 w-4 shrink-0" />
+          )}
+          <span>{actionFeedback.text}</span>
         </div>
       )}
 
       {requests.map((req) => (
         <div
           key={req.id}
-          className={`flex flex-wrap items-start justify-between gap-4 rounded-md border p-4 ${
+          className={`flex flex-col gap-4 rounded-xl border p-4 lg:flex-row lg:items-start lg:justify-between ${
             req.isMinorRelated && req.status === "open"
-              ? "border-destructive/60 bg-destructive/5"
-              : "border-border bg-card"
+              ? "border-error-border bg-error-subtle"
+              : "border-border bg-background"
           }`}
         >
-          <div className="flex items-start gap-3 min-w-0">
+          <div className="flex min-w-0 items-start gap-3">
             {req.thumbUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={req.thumbUrl}
                 alt={req.originalFilename}
-                className="h-16 w-20 rounded object-cover"
+                className="h-16 w-20 shrink-0 rounded-md border border-border object-cover"
               />
             )}
-            <div className="space-y-1 text-xs">
+            <div className="min-w-0 space-y-1 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-sm">{req.eventTitle}</span>
+                <span className="text-sm font-semibold text-foreground">
+                  {req.eventTitle}
+                </span>
                 {req.isMinorRelated && (
                   <Badge variant="destructive">Menor de idade</Badge>
                 )}
@@ -138,15 +183,19 @@ export function AdminTakedownsPanel() {
                   {req.status}
                 </Badge>
               </div>
-              <p className="text-muted-foreground">
-                Solicitante: <strong>{req.requesterName}</strong> ({req.requesterEmail})
+              <p className="break-words text-muted-foreground">
+                Solicitante:{" "}
+                <strong className="text-foreground">{req.requesterName}</strong>{" "}
+                ({req.requesterEmail})
                 {req.requesterPhone ? ` · ${req.requesterPhone}` : ""}
               </p>
-              <p className="text-muted-foreground">
-                Motivo: <code>{req.reason}</code> · Foto:{" "}
-                <code>{req.originalFilename}</code>
+              <p className="break-words text-muted-foreground">
+                Motivo: <code className="font-mono">{req.reason}</code> · Foto:{" "}
+                <code className="font-mono">{req.originalFilename}</code>
               </p>
-              {req.details && <p className="italic">{req.details}</p>}
+              {req.details && (
+                <p className="italic text-foreground/90">{req.details}</p>
+              )}
               {req.resolutionNotes && (
                 <p className="text-muted-foreground">
                   Resolução: {req.resolutionNotes}
@@ -156,10 +205,11 @@ export function AdminTakedownsPanel() {
           </div>
 
           {req.status === "open" && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 lg:shrink-0">
               <Button
                 size="sm"
                 variant="destructive"
+                className="min-h-11 flex-1 sm:min-h-9 sm:flex-initial"
                 disabled={busyId === req.id}
                 onClick={() => void handleResolve(req.id, "remove")}
               >
@@ -169,6 +219,7 @@ export function AdminTakedownsPanel() {
               <Button
                 size="sm"
                 variant="outline"
+                className="min-h-11 flex-1 sm:min-h-9 sm:flex-initial"
                 disabled={busyId === req.id}
                 onClick={() => void handleResolve(req.id, "reject")}
               >
